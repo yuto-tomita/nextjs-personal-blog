@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-inter), var(--font-noto), "Hiragino Sans", sans-serif;
+  --color-ink: #0a0a0a;
+  --color-sub: #5c5c5c;
+  --color-line: #e4e4e4;
+  --color-paper: #ffffff;
+  --color-mist: #f5f5f4;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-paper text-ink font-sans;
+    font-feature-settings: "palt";
+  }
+
+  ::selection {
+    @apply bg-ink text-paper;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+}
+
+@utility container-x {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+
+  @media (width >= 48rem) {
+    padding-inline: 2.5rem;
+  }
+}
+
+/* Works 詳細の Markdown 本文 */
+.markdown {
+  @apply text-[15px] leading-[2] text-ink;
+}
+.markdown h1,
+.markdown h2 {
+  @apply mt-16 mb-6 border-t border-line pt-8 text-xl font-bold tracking-tight;
+}
+.markdown h1:first-child,
+.markdown h2:first-child {
+  @apply mt-0 border-t-0 pt-0;
+}
+.markdown h3 {
+  @apply mt-10 mb-4 text-base font-bold;
+}
+.markdown p {
+  @apply my-5;
+}
+.markdown ul,
+.markdown ol {
+  @apply my-5 space-y-2 pl-5;
+}
+.markdown ul {
+  @apply list-disc;
+}
+.markdown ol {
+  @apply list-decimal;
+}
+.markdown li::marker {
+  @apply text-sub;
+}
+.markdown a {
+  @apply underline underline-offset-4 break-all hover:text-sub;
+}
+.markdown code {
+  @apply rounded bg-mist px-1.5 py-0.5 font-mono text-[0.85em];
+}
+.markdown pre {
+  @apply my-6 overflow-x-auto rounded-lg bg-ink p-5 text-sm text-paper;
+}
+.markdown pre code {
+  @apply bg-transparent p-0 text-inherit;
+}
+.markdown table {
+  @apply my-6 block w-full overflow-x-auto text-sm;
+}
+.markdown th,
+.markdown td {
+  @apply border border-line px-3 py-2 text-left;
+}
+.markdown blockquote {
+  @apply my-6 border-l-2 border-ink pl-5 text-sub;
+}

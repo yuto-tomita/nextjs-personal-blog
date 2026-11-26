@@ -1,0 +1,29 @@
+import type { Metadata } from "next";
+import { PageHero } from "../_components/section";
+import { WorkList } from "../_components/work-list";
+import { getAllWorks } from "@/lib/works";
+import { pageMetadata } from "@/lib/metadata";
+
+export const metadata: Metadata = pageMetadata({
+  title: "Works",
+  description:
+    "これまでに携わったプロジェクトの実績です。広告配信・データ変換システムのフロントエンド開発、レガシー環境のリプレイスなど。",
+  path: "/works",
+});
+
+export default function WorksPage() {
+  const works = getAllWorks();
+
+  return (
+    <>
+      <PageHero
+        label="Works"
+        title="実績"
+        lead="これまでに携わってきたプロジェクトの一部をご紹介します。担当範囲や工夫した点は各プロジェクトの詳細をご覧ください。"
+      />
+      <section className="container-x pt-20 md:pt-28">
+        <WorkList works={works} />
+      </section>
+    </>
+  );
+}
