@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageHero } from "../_components/section";
 import { WorkList } from "../_components/work-list";
+import { MoreLink } from "../_components/more-link";
 import { getAllWorks } from "@/lib/works";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -23,6 +24,7 @@ export default function WorksPage() {
       />
       <section className="container-x pt-20 md:pt-28">
         <WorkList works={works} />
+        <MoreLink href="/service">提供サービスを見る</MoreLink>
       </section>
     </>
   );

@@ -5,6 +5,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { getAllWorks, getWork } from "@/lib/works";
 import { pageMetadata } from "@/lib/metadata";
+import { MoreLink } from "../../_components/more-link";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -77,6 +78,10 @@ export default async function WorkDetailPage({ params }: Props) {
           <ReactMarkdown remarkPlugins={[remarkGfm]}>
             {work.content}
           </ReactMarkdown>
+          <div className="mt-16 flex flex-wrap gap-x-10 border-t border-line pt-6">
+            <MoreLink href="/works">実績一覧へ戻る</MoreLink>
+            <MoreLink href="/service">提供サービスを見る</MoreLink>
+          </div>
         </div>
       </div>
     </article>

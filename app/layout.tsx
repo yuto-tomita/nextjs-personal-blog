@@ -32,7 +32,7 @@ const jsonLd = {
   name: site.nameJa,
   alternateName: site.name,
   url: site.url,
-  jobTitle: "Frontend Engineer",
+  jobTitle: site.jobTitle,
   sameAs: site.sns.map((item) => item.href),
 };
 

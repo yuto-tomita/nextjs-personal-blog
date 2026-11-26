@@ -1,7 +1,7 @@
 import Image from "next/image";
-import Link from "next/link";
 import { Section } from "./_components/section";
 import { WorkList } from "./_components/work-list";
+import { MoreLink } from "./_components/more-link";
 import { services } from "@/lib/services";
 import { getAllWorks } from "@/lib/works";
 import { site } from "@/lib/site";
@@ -14,28 +14,27 @@ export default function Home() {
       {/* Hero */}
       <section className="container-x pt-20 pb-8 md:pt-36">
         <p className="text-xs tracking-[0.25em] text-sub uppercase">
-          Frontend Engineering
+          {site.nameJa} / {site.name} — {site.jobTitle}
         </p>
         <h1 className="mt-8 text-[clamp(2.75rem,8vw,6.5rem)] leading-[1.05] font-bold tracking-tight">
-          Building frontends
+          Building software
           <br />
-          that last.
+          that lasts.
         </h1>
         <div className="mt-12 grid gap-8 md:mt-20 md:grid-cols-12">
           <p className="text-lg leading-relaxed font-bold md:col-span-6 md:text-xl">
-            使いやすく、長く育てられる
+            LP の更新から、
             <br />
-            フロントエンドをつくる。
+            業務ツールの実装まで。
           </p>
           <p className="text-[15px] leading-loose text-sub md:col-span-5 md:col-start-8">
-            React・Vue と TypeScript
-            を軸に、プロダクトのフロントエンド開発から、レガシー環境のリプレイス、設計・技術選定までを支援しています。
+            ソフトウェアエンジニアの冨田優斗です。実装だけでなく、依頼・テスト・確認の流れも一緒に整え、安心して任せられる進め方をつくります。
           </p>
         </div>
       </section>
 
-      {/* About */}
-      <Section label="About" caption="プロフィール">
+      {/* Profile */}
+      <Section id="profile" label="Profile" caption="プロフィール">
         <div className="grid gap-10 md:grid-cols-9 md:gap-8">
           <div className="relative aspect-[4/5] overflow-hidden bg-mist md:col-span-3">
             <Image
@@ -54,11 +53,12 @@ export default function Home() {
                 {site.name}
               </span>
             </p>
-            <p className="mt-2 text-sm text-sub">Frontend Engineer</p>
+            <p className="mt-2 text-sm text-sub">{site.jobTitle}</p>
             <div className="mt-8 space-y-5 text-[15px] leading-loose">
               <p>
-                フロントエンド開発を専門とするエンジニアです。toC・toB 向けの
-                Web サービスや業務向けの管理画面の開発に携わってきました。
+                フロントエンド開発を得意とするソフトウェアエンジニアです。toC・toB
+                向けの Web
+                サービスや業務向けの管理画面の開発に携わってきました。
               </p>
               <p>
                 開発では「どうすればコードの品質が良くなるか」「ユーザーにとってわかりやすい
@@ -73,6 +73,11 @@ export default function Home() {
         </div>
       </Section>
 
+      {/* Works */}
+      <Section label="Works" caption="実績">
+        <WorkList works={works} />
+        <MoreLink href="/works">すべての実績を見る</MoreLink>
+      </Section>
       {/* Service */}
       <Section label="Service" caption="提供サービス">
         <ul className="grid border-t border-ink sm:grid-cols-2">
@@ -92,31 +97,6 @@ export default function Home() {
         </ul>
         <MoreLink href="/service">サービスの詳細を見る</MoreLink>
       </Section>
-
-      {/* Works */}
-      <Section label="Works" caption="実績">
-        <WorkList works={works} />
-        <MoreLink href="/works">すべての実績を見る</MoreLink>
-      </Section>
     </>
-  );
-}
-
-function MoreLink({ href, children }: { href: string; children: string }) {
-  return (
-    <div className="mt-10">
-      <Link
-        href={href}
-        className="group inline-flex items-center gap-3 border-b border-ink pb-1 text-sm font-bold"
-      >
-        {children}
-        <span
-          aria-hidden
-          className="transition-transform group-hover:translate-x-1"
-        >
-          →
-        </span>
-      </Link>
-    </div>
   );
 }

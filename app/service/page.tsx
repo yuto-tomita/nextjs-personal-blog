@@ -16,7 +16,7 @@ export default function ServicePage() {
       <PageHero
         label="Service"
         title="提供サービス"
-        lead="プロダクトのフェーズやチームの状況に合わせて、フロントエンドに関わる開発と支援を行います。"
+        lead="LP の更新や業務ツールの実装から、依頼・テスト・確認の流れづくりまで。プロダクトやチームの状況に合わせてご相談いただけます。"
       />
 
       <section className="container-x pt-20 md:pt-28">

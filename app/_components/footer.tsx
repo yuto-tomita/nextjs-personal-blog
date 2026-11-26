@@ -11,7 +11,7 @@ export function Footer() {
               {site.name}
             </p>
             <p className="mt-3 text-sm text-paper/60">
-              Frontend Engineering / {site.nameJa}
+              {site.jobTitle} / {site.nameJa}
             </p>
           </div>
 
