@@ -1,0 +1,33 @@
+# Cloudflare Pages のリダイレクト設定（上から順に、最初に一致した行が使われる）
+# 静的書き出しでは next.config の redirects() が効かないため、ここに移した。
+# `next dev` では効かない。確認は `pnpm build && pnpm pages:dev` で行う。
+
+# 職務経歴書の刷新（2026-12）で slug を変えた実績ページ: 旧 slug → 新 slug
+# "~" はそのままでも "%7E" にエンコードされても届くので両方を書く
+/resume/2019-05-01~2020-03-30      /works/infra-automation           301
+/resume/2019-05-01%7E2020-03-30    /works/infra-automation           301
+/works/2019-05-01~2020-03-30       /works/infra-automation           301
+/works/2019-05-01%7E2020-03-30     /works/infra-automation           301
+/resume/2020-05-01~2021-04-10      /works/ad-report-visualization    301
+/resume/2020-05-01%7E2021-04-10    /works/ad-report-visualization    301
+/works/2020-05-01~2021-04-10       /works/ad-report-visualization    301
+/works/2020-05-01%7E2021-04-10     /works/ad-report-visualization    301
+/resume/2021-04-11~2022-08-31      /works/ad-data-platform           301
+/resume/2021-04-11%7E2022-08-31    /works/ad-data-platform           301
+/works/2021-04-11~2022-08-31       /works/ad-data-platform           301
+/works/2021-04-11%7E2022-08-31     /works/ad-data-platform           301
+/resume/2022-06~now                /works/relocation-system-replace  301
+/resume/2022-06%7Enow              /works/relocation-system-replace  301
+/works/2022-06~now                 /works/relocation-system-replace  301
+/works/2022-06%7Enow               /works/relocation-system-replace  301
+
+# 1 ページ構成（2026-12）に合わせ、旧ページはトップの該当セクションへ
+# （/contact は 2026-12 にお問い合わせページとして復活したのでリダイレクトしない）
+/resume          /#works      301
+/works           /#works      301
+/service         /#service    301
+/resume/:slug    /works/:slug 301
+
+# Blog はリニューアルで非公開化（記事の Markdown は _posts に保持）
+/blog            /            302
+/blog/*          /            302

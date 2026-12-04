@@ -1,3 +1,12 @@
+# nextjs-personal-blog
+
+Next.js（静的書き出し）+ Cloudflare Pages で配信する個人サイト。
+
+- お問い合わせフォーム（`/contact`、Pages Functions + Turnstile + Resend）の構成・環境変数・確認手順: [docs/contact-form.md](docs/contact-form.md)
+- `pnpm build` で `out/` を書き出し、`pnpm pages:dev` でローカルの Pages ランタイムで確認できる。
+
+---
+
 This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
 
 ## Getting Started

@@ -1,38 +1,15 @@
 import type { NextConfig } from "next";
 
-/** 職務経歴書の刷新（2026-12）で slug を変えた実績ページ: 旧 slug → 新 slug */
-const renamedWorks = [
-  ["2019-05-01~2020-03-30", "infra-automation"],
-  ["2020-05-01~2021-04-10", "ad-report-visualization"],
-  ["2021-04-11~2022-08-31", "ad-data-platform"],
-  ["2022-06~now", "relocation-system-replace"],
-] as const;
-
+/**
+ * Cloudflare Pages に静的サイトとして置く（`next build` で out/ を書き出す）。
+ * - お問い合わせの送信は Pages Functions（functions/api/contact.ts）が受ける。
+ * - 静的書き出しでは next.config の redirects() が効かないため、
+ *   リダイレクトは public/_redirects（Cloudflare Pages の形式）に移した。
+ * - next/image の最適化サーバーは使えないため、画像は元ファイルのまま配信する。
+ */
 const nextConfig: NextConfig = {
-  async redirects() {
-    return [
-      // 汎用の /resume/:slug より先に置き、旧 URL から 1 回で新ページへ飛ばす
-      ...renamedWorks.flatMap(([from, to]) =>
-        ["/resume", "/works"].flatMap((base) =>
-          // "~" はそのままでも "%7E" にエンコードされても届くので両方を書く
-          [from, from.replaceAll("~", "%7E")].map((slug) => ({
-            source: `${base}/${slug}`,
-            destination: `/works/${to}`,
-            permanent: true,
-          })),
-        ),
-      ),
-      // 1 ページ構成（2026-12）に合わせ、旧ページはトップの該当セクションへ
-      { source: "/resume", destination: "/#works", permanent: true },
-      { source: "/works", destination: "/#works", permanent: true },
-      { source: "/service", destination: "/#service", permanent: true },
-      { source: "/contact", destination: "/#contact", permanent: true },
-      { source: "/resume/:slug", destination: "/works/:slug", permanent: true },
-      // Blog はリニューアルで非公開化（記事の Markdown は _posts に保持）
-      { source: "/blog", destination: "/", permanent: false },
-      { source: "/blog/:slug*", destination: "/", permanent: false },
-    ];
-  },
+  output: "export",
+  images: { unoptimized: true },
 };
 
 export default nextConfig;
