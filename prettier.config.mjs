@@ -1,4 +1,6 @@
-export default {
+const config = {
   singleQuote: false,
-  semi: true
-}
+  semi: true,
+};
+
+export default config;

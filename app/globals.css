@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-inter), var(--font-noto), "Hiragino Sans", sans-serif;
+  /* 参考: 温かみのあるスミ色のモノトーン */
+  --color-ink: #1d1917;
+  --color-sub: #605c5b;
+  --color-line: #e3e1df;
+  --color-paper: #ffffff;
+  --color-mist: #f5f4f4;
+  --color-card: #ffffff;
+  /* 見出し上の小ラベルと本文用のサイズ（スマホでは下の :root で一段大きくする） */
+  --text-label: 0.8125rem;
+  --text-body: 0.9375rem;
+}
+
+/* スマホ表示は文字を一段大きくして読みやすくする */
+@media (width < 48rem) {
+  :root {
+    --text-xs: 0.8125rem;
+    --text-sm: 0.9375rem;
+    --text-base: 1.0625rem;
+    --text-label: 0.875rem;
+    --text-body: 1rem;
+  }
+}
+
+/* 暗いセクション・フッター用。中の text-sub / border-line / bg-card などがそのまま反転する */
+.tone-dark {
+  --color-ink: #ffffff;
+  --color-sub: rgb(255 255 255 / 0.68);
+  --color-line: rgb(255 255 255 / 0.14);
+  --color-paper: #1d1917;
+  --color-mist: #1d1917;
+  --color-card: rgb(255 255 255 / 0.05);
+  background-color: #1d1917;
+  color: #ffffff;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* ヘッダーのページ内リンクをなめらかにスクロールさせる（動きを減らす設定の人には適用しない） */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    @apply bg-paper text-ink font-sans;
+    font-size: var(--text-base);
+    line-height: 1.8;
+    letter-spacing: 0.04em;
+  }
+
+  ::selection {
+    @apply bg-ink text-paper;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+}
+
+/* 全ページ共通の横幅（本文幅 1200px）。左端はすべてここに揃える */
+@utility container-x {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+
+  @media (width >= 48rem) {
+    padding-inline: 2.5rem;
+  }
+}
+
+/* 全セクション共通の上下余白 */
+@utility section-y {
+  padding-block: 4rem;
+
+  @media (width >= 48rem) {
+    padding-block: 6rem;
+  }
+}
+
+/* Works 詳細の Markdown 本文 */
+.markdown {
+  @apply text-body leading-[1.9] text-ink;
+}
+.markdown h1,
+.markdown h2 {
+  @apply mt-16 mb-6 border-t border-line pt-8 text-xl font-bold tracking-tight;
+}
+.markdown h1:first-child,
+.markdown h2:first-child {
+  @apply mt-0 border-t-0 pt-0;
+}
+.markdown h3 {
+  @apply mt-10 mb-4 text-base font-bold;
+}
+.markdown p {
+  @apply my-5;
+}
+.markdown ul,
+.markdown ol {
+  @apply my-5 space-y-2 pl-5;
+}
+.markdown ul {
+  @apply list-disc;
+}
+.markdown ol {
+  @apply list-decimal;
+}
+.markdown li::marker {
+  @apply text-sub;
+}
+.markdown a {
+  @apply underline underline-offset-4 break-all hover:text-sub;
+}
+.markdown code {
+  @apply rounded bg-mist px-1.5 py-0.5 font-mono text-[0.85em];
+}
+.markdown pre {
+  @apply my-6 overflow-x-auto rounded-lg bg-ink p-5 text-sm text-paper;
+}
+.markdown pre code {
+  @apply bg-transparent p-0 text-inherit;
+}
+.markdown table {
+  @apply my-6 w-full border-collapse text-sm;
+}
+.markdown th {
+  @apply bg-mist font-bold;
+}
+.markdown td:first-child {
+  @apply whitespace-nowrap text-sub;
+}
+.markdown th,
+.markdown td {
+  @apply border border-line px-3 py-2 text-left;
+}
+.markdown blockquote {
+  @apply my-6 border-l-2 border-ink pl-5 text-sub;
+}

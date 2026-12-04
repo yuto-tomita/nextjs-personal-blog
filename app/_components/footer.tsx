@@ -1,0 +1,62 @@
+import Link from "next/link";
+import { site } from "@/lib/site";
+
+export function Footer() {
+  return (
+    <footer className="tone-dark border-t border-line">
+      <div className="container-x section-y">
+        <div className="flex flex-col gap-12 md:flex-row md:justify-between">
+          <div>
+            <p className="text-2xl font-bold tracking-tight md:text-3xl">
+              {site.name}
+            </p>
+            <p className="mt-3 text-sm text-sub">
+              {site.jobTitle} / {site.nameJa}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-x-16 gap-y-3 text-sm">
+            <p className="text-label font-bold tracking-[0.08em] text-sub uppercase">
+              Menu
+            </p>
+            <p className="text-label font-bold tracking-[0.08em] text-sub uppercase">
+              Social
+            </p>
+            <ul className="space-y-3">
+              <li>
+                <Link href="/" className="hover:text-sub">
+                  Top
+                </Link>
+              </li>
+              {site.nav.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className="hover:text-sub">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <ul className="space-y-3">
+              {site.sns.map((item) => (
+                <li key={item.href}>
+                  <a
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-sub"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <p className="mt-16 border-t border-line pt-8 text-xs text-sub">
+          © {new Date().getFullYear()} {site.name}
+        </p>
+      </div>
+    </footer>
+  );
+}

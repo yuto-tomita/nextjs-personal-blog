@@ -1,0 +1,38 @@
+import type { NextConfig } from "next";
+
+/** 職務経歴書の刷新（2026-12）で slug を変えた実績ページ: 旧 slug → 新 slug */
+const renamedWorks = [
+  ["2019-05-01~2020-03-30", "infra-automation"],
+  ["2020-05-01~2021-04-10", "ad-report-visualization"],
+  ["2021-04-11~2022-08-31", "ad-data-platform"],
+  ["2022-06~now", "relocation-system-replace"],
+] as const;
+
+const nextConfig: NextConfig = {
+  async redirects() {
+    return [
+      // 汎用の /resume/:slug より先に置き、旧 URL から 1 回で新ページへ飛ばす
+      ...renamedWorks.flatMap(([from, to]) =>
+        ["/resume", "/works"].flatMap((base) =>
+          // "~" はそのままでも "%7E" にエンコードされても届くので両方を書く
+          [from, from.replaceAll("~", "%7E")].map((slug) => ({
+            source: `${base}/${slug}`,
+            destination: `/works/${to}`,
+            permanent: true,
+          })),
+        ),
+      ),
+      // 1 ページ構成（2026-12）に合わせ、旧ページはトップの該当セクションへ
+      { source: "/resume", destination: "/#works", permanent: true },
+      { source: "/works", destination: "/#works", permanent: true },
+      { source: "/service", destination: "/#service", permanent: true },
+      { source: "/contact", destination: "/#contact", permanent: true },
+      { source: "/resume/:slug", destination: "/works/:slug", permanent: true },
+      // Blog はリニューアルで非公開化（記事の Markdown は _posts に保持）
+      { source: "/blog", destination: "/", permanent: false },
+      { source: "/blog/:slug*", destination: "/", permanent: false },
+    ];
+  },
+};
+
+export default nextConfig;
