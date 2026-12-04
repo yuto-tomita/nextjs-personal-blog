@@ -56,19 +56,37 @@ export default function Home() {
             <p className="mt-2 text-sm text-sub">{site.jobTitle}</p>
             <div className="mt-8 space-y-5 text-[15px] leading-loose">
               <p>
-                フロントエンド開発を得意とするソフトウェアエンジニアです。toC・toB
-                向けの Web
-                サービスや業務向けの管理画面の開発に携わってきました。
+                フロントエンド領域を得意とするソフトウェアエンジニアです。2019
+                年から IT
+                業界に従事し、インフラの運用保守、受託開発、事業会社におけるプロダクト開発を経験してきました。
               </p>
               <p>
-                開発では「どうすればコードの品質が良くなるか」「ユーザーにとってわかりやすい
-                UI・UX になっているか」を常に意識しています。Storybook
-                やフロントエンドのテストを取り入れ、壊れにくく育てやすいプロダクトづくりを大切にしています。
+                Vue.js・TypeScript
+                を中心としたフロントエンド開発を得意とし、バックエンド開発、データベース設計、技術選定、開発環境の構築、チームリードなど、プロダクト開発に必要な領域を幅広く担当してきました。
               </p>
               <p>
-                現在は個人として活動しながら、将来的な法人化を見据えて準備を進めています。
+                現在はヘルスケアテックカンパニーでプロダクト開発と、生成 AI
+                を活用した業務改善に取り組んでいます。機能を実装するだけでなく、事業や現場の課題を理解し、課題の特定から解決策の設計・実装・運用まで一貫して取り組むことを大切にしています。
+              </p>
+              <p>
+                また、個人事業主としても Web システム開発や AI
+                を活用した業務効率化に携わっています。
               </p>
             </div>
+            <dl className="mt-12 border-t border-ink">
+              {site.career.map((item) => (
+                <div
+                  key={item.period}
+                  className="grid gap-1 border-b border-line py-4 text-sm sm:grid-cols-[11rem_1fr] sm:gap-6"
+                >
+                  <dt className="text-sub tabular-nums">{item.period}</dt>
+                  <dd>
+                    {item.role}
+                    <span className="ml-3 text-sub">{item.org}</span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
       </Section>

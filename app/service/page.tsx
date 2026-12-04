@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/metadata";
 export const metadata: Metadata = pageMetadata({
   title: "Service",
   description:
-    "フロントエンド開発、レガシー環境のリプレイス、設計・技術選定の支援、品質・UX 改善など、提供しているサービスのご紹介です。",
+    "Web 制作・開発、AI 活用・業務自動化、レガシー環境のリプレイス、技術相談・品質の整備など、提供しているサービスのご紹介です。",
   path: "/service",
 });
 
@@ -16,7 +16,7 @@ export default function ServicePage() {
       <PageHero
         label="Service"
         title="提供サービス"
-        lead="LP の更新や業務ツールの実装から、依頼・テスト・確認の流れづくりまで。プロダクトやチームの状況に合わせてご相談いただけます。"
+        lead="Web サイトの制作や業務ツールの実装から、生成 AI を活用した業務の自動化、依頼・テスト・確認の流れづくりまで。プロダクトやチームの状況に合わせてご相談いただけます。"
       />
 
       <section className="container-x pt-20 md:pt-28">

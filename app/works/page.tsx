@@ -8,7 +8,7 @@ import { pageMetadata } from "@/lib/metadata";
 export const metadata: Metadata = pageMetadata({
   title: "Works",
   description:
-    "これまでに携わったプロジェクトの実績です。広告配信・データ変換システムのフロントエンド開発、レガシー環境のリプレイスなど。",
+    "これまでに携わったプロジェクトの実績です。生成 AI を活用した LP 制作基盤の構築、マッチングサービスのリアーキテクチャ、レガシー環境のリプレイスなど。",
   path: "/works",
 });
 
