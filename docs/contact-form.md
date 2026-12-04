@@ -9,10 +9,10 @@
 | 入力チェック（ブラウザとサーバーで共通） | `lib/contact/validate.ts`                                          |
 | 送信 API `POST /api/contact`             | `functions/api/contact.ts` → 本体は `lib/contact/handler.ts`       |
 | Functions を動かすパス                   | `public/_routes.json`（`/api/contact` のみ。他は静的配信のまま）   |
-| リダイレクト                             | `public/_redirects`（旧 `next.config` の `redirects()` から移設）  |
 | テスト                                   | `tests/contact-handler.test.ts`（`pnpm test`）                     |
 
 - サイトは `next build`（`output: "export"`）で `out/` に静的書き出しし、Cloudflare Pages に置く。
+- 旧 URL（`/resume/...`・`/service`・`/blog` など）のリダイレクトは、静的書き出しへの移行時に廃止した（アクセスがほぼないため）。旧 URL は 404 になる。
 - `POST /api/contact` の処理順: Origin 確認 → JSON・サイズ確認（32KB まで）→ 入力チェック → Turnstile をサーバーで検証（siteverify）→ Resend で管理者へ 1 通送信。
 - To は `CONTACT_TO_EMAIL` 固定、From は `CONTACT_FROM_EMAIL` 固定。投稿者のアドレスは Reply-To にだけ入れる。
 - ログに出すのは段階名・HTTP ステータス・Turnstile のエラーコード・欠けている環境変数の名前だけ。入力内容・メールアドレス・キーは出さない。
@@ -56,7 +56,7 @@
 2. **Turnstile**: Cloudflare ダッシュボード → Turnstile でウィジェットを作成。Hostname に本番ドメイン（と必要なら `*.pages.dev` のプレビュー用ホスト）を登録し、サイトキー／シークレットキーを上の変数へ。
 3. **Resend の送信ドメイン**: Resend → Domains で送信用ドメイン（例: `mail.<ドメイン>` のサブドメイン推奨）を追加し、表示される DKIM（TXT）・SPF（MX と TXT、`send` サブドメイン）・推奨の DMARC（`_dmarc` TXT）を DNS に登録して Verified にする。`CONTACT_FROM_EMAIL` はこのドメインのアドレスにする。
 4. **レート制限（推奨）**: 旧実装のメモリ内レート制限（同一 IP 1 時間 5 回）は、Workers ではインスタンスごとにすぐ消えて効かないため削除した。代わりに Cloudflare の WAF → Rate limiting rules で `/api/contact` の POST を IP 単位で制限する（独自ドメインのゾーンで設定）。
-5. **Vercel からの移行時の注意**: 静的書き出しにしたため、Vercel に置いたままだと `_redirects` と `/api/contact` は動かない。Pages へ切り替えた後に Vercel 側を止める。
+5. **Vercel からの移行時の注意**: 静的書き出しにしたため、Vercel に置いたままだと `/api/contact` は動かない。Pages へ切り替えた後に Vercel 側を止める。
 
 ## 確認手順（再現方法）
 
@@ -80,12 +80,12 @@ pnpm pages:dev                   # http://localhost:8788
 - Turnstile 拒否の確認: `.dev.vars` の `TURNSTILE_SECRET_KEY` を `2x0000000000000000000000000000000AA` にする。
 - 実際に Resend まで通す確認をする場合は、本物のキーを `.dev.vars` に入れ、`CONTACT_TO_EMAIL=delivered@resend.dev`（Resend のテスト用宛先）にする。
 - テスト用キーでも Turnstile の検証は Cloudflare へ通信する点に注意。
-- `next dev` では `_redirects` と `/api/contact` は動かない（画面の確認だけに使う）。
+- `next dev` では `/api/contact` は動かない（画面の確認だけに使う）。
 
 ## 今回の確認結果（2026-12-04, Cloud セッション）
 
 - `pnpm typecheck` / `pnpm lint` / `pnpm build`（静的書き出し）: 成功
 - `pnpm test`: 23 件成功（正常送信、入力不正 7 種、境界値、壊れた JSON、415、413、別オリジン、405、Turnstile 拒否・トークンなし・action 違い・到達不可、Resend エラー・通信エラー、設定漏れ、ログに個人情報・秘密情報が出ないこと）
-- `wrangler pages dev`（本物の `functions/`、環境変数なし）: 静的ページ 200・404、`_redirects` 全種、API 405/400/403/503 を確認。ログは変数名のみ。
+- `wrangler pages dev`（本物の `functions/`、環境変数なし）: 静的ページ 200・404、API 405/400/403/503 を確認。ログは変数名のみ。
 - `wrangler pages dev`（同じハンドラで Turnstile/Resend の通信だけモック）+ Playwright（Chromium、デスクトップと iPhone 13）: キーボードだけの入力・送信、Tab 順、エラー時のフォーカス、連打しても POST 1 回、処理中のボタン無効、Turnstile 拒否・Resend 失敗で成功表示なし＋代替連絡先＋再試行、Turnstile 読込失敗時の案内、スマホメニュー・トップ・パッケージから `/contact` への導線、横スクロールなし。Turnstile ウィジェットはテスト用の代替スクリプトに差し替え。
 - 実メール送信・本物の Turnstile 通信・本番デプロイは未実施。

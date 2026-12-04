@@ -120,7 +120,7 @@ export default function Home() {
         title="ご相談・お見積り"
         lead="まだ形になっていない段階のご相談も歓迎です。内容を確認のうえ、ご入力いただいたメールアドレスにご連絡します。"
       >
-        {/* フォームは /contact に置き、ここは入口にする（旧 /#contact へのリンクもここに着く） */}
+        {/* フォームは /contact に置き、ここは入口にする */}
         <MoreLinks>
           <ButtonLink href="/contact" variant="solid">
             お問い合わせフォームへ
