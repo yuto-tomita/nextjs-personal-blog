@@ -22,8 +22,7 @@ export default function ContactPage() {
       <div className="max-w-[56rem]">
         <ContactForm />
         <p className="mt-6 text-xs leading-relaxed text-sub">
-          ご入力いただいた内容は、ご相談への回答のためにのみ使用します。スパム対策として
-          Cloudflare Turnstile を利用しています。
+          ご入力いただいた内容は、ご相談への回答のためにのみ使用します。
         </p>
       </div>
     </Section>

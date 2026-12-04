@@ -54,6 +54,7 @@
 
 1. **Cloudflare Pages プロジェクト**: Build command `pnpm build`、Build output directory `out`、Node 20.9 以上。Functions は `functions/` が自動で使われる。Compatibility date は `2026-12-01` 以降。
 2. **Turnstile**: Cloudflare ダッシュボード → Turnstile でウィジェットを作成。Hostname に本番ドメイン（と必要なら `*.pages.dev` のプレビュー用ホスト）を登録し、サイトキー／シークレットキーを上の変数へ。
+   - ウィジェットの種類は Managed（表示あり）のままにする。Invisible モードや Cloudflare のロゴを外す設定（Offlabel）にする場合は、Cloudflare の規約上、自サイトのプライバシーポリシーで Turnstile Privacy Addendum に触れる必要がある。
 3. **Resend の送信ドメイン**: Resend → Domains で送信用ドメイン（例: `mail.<ドメイン>` のサブドメイン推奨）を追加し、表示される DKIM（TXT）・SPF（MX と TXT、`send` サブドメイン）・推奨の DMARC（`_dmarc` TXT）を DNS に登録して Verified にする。`CONTACT_FROM_EMAIL` はこのドメインのアドレスにする。
 4. **レート制限（推奨）**: 旧実装のメモリ内レート制限（同一 IP 1 時間 5 回）は、Workers ではインスタンスごとにすぐ消えて効かないため削除した。代わりに Cloudflare の WAF → Rate limiting rules で `/api/contact` の POST を IP 単位で制限する（独自ドメインのゾーンで設定）。
 5. **Vercel からの移行時の注意**: 静的書き出しにしたため、Vercel に置いたままだと `/api/contact` は動かない。Pages へ切り替えた後に Vercel 側を止める。
