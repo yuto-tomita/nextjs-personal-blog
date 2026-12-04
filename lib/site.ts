@@ -38,8 +38,8 @@ export const site = {
   ],
   nav: [
     { label: "Profile", href: "/#profile" },
-    { label: "Works", href: "/works" },
-    { label: "Service", href: "/service" },
-    { label: "Contact", href: "/contact" },
+    { label: "Works", href: "/#works" },
+    { label: "Service", href: "/#service" },
+    { label: "Contact", href: "/#contact" },
   ],
 } as const;

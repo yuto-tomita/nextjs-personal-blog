@@ -1,17 +1,8 @@
-import type { Metadata } from "next";
-import { PageHero, Section } from "../_components/section";
-import { ButtonLink, MoreLinks } from "../_components/more-link";
-import { ContactCta } from "../_components/contact-cta";
+import { Section } from "./section";
+import { ButtonLink, MoreLinks } from "./more-link";
+import { PackageCta } from "./contact/package-cta";
 import { assurances, services, stack, workflow } from "@/lib/services";
 import { faqs, packages, priceList } from "@/lib/pricing";
-import { pageMetadata } from "@/lib/metadata";
-
-export const metadata: Metadata = pageMetadata({
-  title: "Service",
-  description:
-    "LP 制作・更新、AI 業務自動化 PoC、スポット修正・調査、技術顧問のパッケージと料金の目安、よくある質問をまとめています。",
-  path: "/service",
-});
 
 function Bullets({ items }: { items: readonly string[] }) {
   return (
@@ -26,19 +17,44 @@ function Bullets({ items }: { items: readonly string[] }) {
   );
 }
 
-export default function ServicePage() {
+/** 提供サービスまわりのセクション一式（トップの 1 ページ内に並べる） */
+export function ServiceSections() {
   return (
     <>
-      <PageHero
+      <Section
+        id="service"
+        tone="dark"
+        no="03"
         label="Service"
         title="提供サービス"
         lead="Web サイトの制作や業務ツールの実装から、生成 AI を活用した業務の自動化、依頼・テスト・確認の流れづくりまで。よくあるご依頼はパッケージとして、内容と料金の目安を公開しています。"
-      />
+      >
+        <ol className="grid gap-3 md:grid-cols-2">
+          {services.map((service) => (
+            <li
+              key={service.no}
+              className="rounded-lg border border-line bg-card p-6 md:p-8"
+            >
+              <p className="flex gap-3 text-[13px] font-bold tracking-[0.08em] text-sub uppercase">
+                <span className="tabular-nums">{service.no}</span>
+                {service.title}
+              </p>
+              <h3 className="mt-3 text-xl font-bold">{service.titleJa}</h3>
+              <p className="mt-5 text-[15px] leading-[1.9]">
+                {service.summary}
+              </p>
+              <div className="mt-6 text-sub">
+                <Bullets items={service.points} />
+              </div>
+            </li>
+          ))}
+        </ol>
+      </Section>
 
       <Section
         id="packages"
         tone="gray"
-        no="01"
+        no="04"
         label="Packages"
         title="パッケージ"
         lead="よくあるご依頼を、内容・期間・料金の目安が分かる形にまとめました。当てはまらないご依頼もご相談ください。"
@@ -76,9 +92,7 @@ export default function ServicePage() {
               </div>
 
               <div className="mt-auto pt-10">
-                <ButtonLink href={`/contact?type=${item.id}`}>
-                  このパッケージを相談する
-                </ButtonLink>
+                <PackageCta type={item.name} />
               </div>
             </li>
           ))}
@@ -87,7 +101,7 @@ export default function ServicePage() {
 
       <Section
         id="pricing"
-        no="02"
+        no="05"
         label="Pricing"
         title="料金の目安"
         lead="代表的なご依頼の料金の目安です。実際の金額は、内容をお伺いしたうえでご提案します。"
@@ -111,30 +125,7 @@ export default function ServicePage() {
         </dl>
       </Section>
 
-      <Section tone="gray" no="03" label="Capabilities" title="対応できること">
-        <ol className="grid gap-3 md:grid-cols-2">
-          {services.map((service) => (
-            <li
-              key={service.no}
-              className="rounded-lg border border-line bg-card p-6 md:p-8"
-            >
-              <p className="flex gap-3 text-[13px] font-bold tracking-[0.08em] text-sub uppercase">
-                <span className="tabular-nums">{service.no}</span>
-                {service.title}
-              </p>
-              <h3 className="mt-3 text-xl font-bold">{service.titleJa}</h3>
-              <p className="mt-5 text-[15px] leading-[1.9]">
-                {service.summary}
-              </p>
-              <div className="mt-6 text-sub">
-                <Bullets items={service.points} />
-              </div>
-            </li>
-          ))}
-        </ol>
-      </Section>
-
-      <Section no="04" label="Process" title="進め方">
+      <Section id="process" tone="gray" no="06" label="Process" title="進め方">
         <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {workflow.map((item) => (
             <li
@@ -153,8 +144,7 @@ export default function ServicePage() {
 
       <Section
         id="why"
-        tone="gray"
-        no="05"
+        no="07"
         label="Why Me"
         title="個人に依頼して大丈夫？"
         lead="個人への依頼でご不安に思われやすい点について、どのように進めているかをまとめました。"
@@ -176,11 +166,11 @@ export default function ServicePage() {
           ))}
         </ul>
         <MoreLinks>
-          <ButtonLink href="/works">これまでの実績を見る</ButtonLink>
+          <ButtonLink href="#works">これまでの実績を見る</ButtonLink>
         </MoreLinks>
       </Section>
 
-      <Section id="faq" no="06" label="FAQ" title="よくある質問">
+      <Section id="faq" tone="gray" no="08" label="FAQ" title="よくある質問">
         <div className="grid gap-3">
           {faqs.map((faq) => (
             <details
@@ -212,7 +202,7 @@ export default function ServicePage() {
         </div>
       </Section>
 
-      <Section tone="gray" no="07" label="Skills" title="技術スタック">
+      <Section id="skills" no="09" label="Skills" title="技術スタック">
         <dl className="divide-y divide-line rounded-lg border border-line bg-card px-6 md:px-8">
           {stack.map((row) => (
             <div
@@ -234,8 +224,6 @@ export default function ServicePage() {
           ))}
         </dl>
       </Section>
-
-      <ContactCta />
     </>
   );
 }

@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { sendInquiry } from "./actions";
 import { inquiryTypes, type ContactState } from "./schema";
+import { SELECT_INQUIRY_EVENT } from "./package-cta";
 
 const initialState: ContactState = { status: "idle", attempt: 0 };
 
@@ -40,13 +41,28 @@ function Field({
   );
 }
 
-export function ContactForm({ defaultType }: { defaultType?: string }) {
+export function ContactForm() {
   const [state, formAction, pending] = useActionState(
     sendInquiry,
     initialState,
   );
-  const errors = state.errors ?? {};
+  const submittedErrors = state.errors ?? {};
   const values = state.values ?? {};
+  // 「ご相談の種類」は入力し直しても消えないよう、フォームの外で持つ
+  const [type, setType] = useState("");
+  // 種類を選び直したら、前回の「選んでください」エラーは消す
+  const errors = type
+    ? { ...submittedErrors, type: undefined }
+    : submittedErrors;
+
+  useEffect(() => {
+    const select = (event: Event) => {
+      const detail = (event as CustomEvent<string>).detail;
+      if (inquiryTypes.includes(detail)) setType(detail);
+    };
+    window.addEventListener(SELECT_INQUIRY_EVENT, select);
+    return () => window.removeEventListener(SELECT_INQUIRY_EVENT, select);
+  }, []);
   const invalid = (key: keyof typeof errors) =>
     errors[key]
       ? { "aria-invalid": true, "aria-describedby": `${key}-error` }
@@ -117,21 +133,17 @@ export function ContactForm({ defaultType }: { defaultType?: string }) {
           id="type"
           name="type"
           required
-          defaultValue={
-            values.type ||
-            (defaultType && inquiryTypes.includes(defaultType)
-              ? defaultType
-              : "")
-          }
+          value={type}
+          onChange={(event) => setType(event.target.value)}
           className={fieldClass}
           {...invalid("type")}
         >
           <option value="" disabled>
             選択してください
           </option>
-          {inquiryTypes.map((type) => (
-            <option key={type} value={type}>
-              {type}
+          {inquiryTypes.map((option) => (
+            <option key={option} value={option}>
+              {option}
             </option>
           ))}
         </select>

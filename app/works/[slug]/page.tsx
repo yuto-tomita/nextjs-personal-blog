@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { ContactCta } from "../../_components/contact-cta";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
@@ -45,7 +44,7 @@ export default async function WorkDetailPage({ params }: Props) {
       <header className="section-y bg-paper">
         <div className="container-x">
           <Link
-            href="/works"
+            href="/#works"
             className="text-[13px] font-bold tracking-[0.08em] text-sub uppercase hover:text-ink"
           >
             ← Works
@@ -81,11 +80,10 @@ export default async function WorkDetailPage({ params }: Props) {
           </ReactMarkdown>
         </div>
         <MoreLinks>
-          <ButtonLink href="/works">実績一覧へ戻る</ButtonLink>
-          <ButtonLink href="/service">提供サービスを見る</ButtonLink>
+          <ButtonLink href="/#works">実績一覧へ戻る</ButtonLink>
+          <ButtonLink href="/#contact">相談する</ButtonLink>
         </MoreLinks>
       </Section>
-      <ContactCta />
     </article>
   );
 }

@@ -29,6 +29,13 @@
     text-rendering: optimizeLegibility;
   }
 
+  /* ヘッダーのページ内リンクをなめらかにスクロールさせる（動きを減らす設定の人には適用しない） */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   body {
     @apply bg-paper text-ink font-sans;
     font-size: 1rem;

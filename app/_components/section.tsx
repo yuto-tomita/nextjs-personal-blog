@@ -83,16 +83,3 @@ export function Section({
     </section>
   );
 }
-
-/** 下層ページの冒頭。Section と同じ余白・見出しの型で h1 を置く */
-export function PageHero({
-  label,
-  title,
-  lead,
-}: {
-  label: string;
-  title: string;
-  lead?: ReactNode;
-}) {
-  return <Section label={label} title={title} lead={lead} as="h1" />;
-}

@@ -34,17 +34,3 @@ export function ButtonLink({
 export function MoreLinks({ children }: { children: React.ReactNode }) {
   return <div className="mt-10 flex flex-wrap gap-3 md:mt-14">{children}</div>;
 }
-
-export function MoreLink({
-  href,
-  children,
-}: {
-  href: string;
-  children: string;
-}) {
-  return (
-    <MoreLinks>
-      <ButtonLink href={href}>{children}</ButtonLink>
-    </MoreLinks>
-  );
-}

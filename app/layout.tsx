@@ -40,7 +40,11 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ja" className={`${inter.variable} ${noto.variable}`}>
+    <html
+      lang="ja"
+      data-scroll-behavior="smooth"
+      className={`${inter.variable} ${noto.variable}`}
+    >
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"

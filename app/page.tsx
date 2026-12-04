@@ -1,14 +1,14 @@
 import Image from "next/image";
 import { Section } from "./_components/section";
 import { WorkList } from "./_components/work-list";
-import { ButtonLink, MoreLink, MoreLinks } from "./_components/more-link";
-import { ContactCta } from "./_components/contact-cta";
-import { services } from "@/lib/services";
+import { ButtonLink, MoreLinks } from "./_components/more-link";
+import { ServiceSections } from "./_components/service-sections";
+import { ContactForm } from "./_components/contact/contact-form";
 import { getAllWorks } from "@/lib/works";
 import { site } from "@/lib/site";
 
 export default function Home() {
-  const works = getAllWorks().slice(0, 3);
+  const works = getAllWorks();
 
   return (
     <>
@@ -27,10 +27,10 @@ export default function Home() {
             ユーザーの解決したい課題を解くためのサポートを行います。
           </p>
           <MoreLinks>
-            <ButtonLink href="/works" variant="solid">
+            <ButtonLink href="#works" variant="solid">
               実績を見る
             </ButtonLink>
-            <ButtonLink href="/service">提供サービスを見る</ButtonLink>
+            <ButtonLink href="#service">提供サービスを見る</ButtonLink>
           </MoreLinks>
         </div>
       </section>
@@ -100,43 +100,31 @@ export default function Home() {
 
       {/* Works */}
       <Section
+        id="works"
         no="02"
         label="Works"
         title="実績"
-        lead="これまでに携わってきたプロジェクトの一部をご紹介します。"
+        lead="これまでに携わってきたプロジェクトです。担当範囲や工夫した点は、各プロジェクトの詳細をご覧ください。"
       >
         <WorkList works={works} />
-        <MoreLink href="/works">すべての実績を見る</MoreLink>
       </Section>
 
-      {/* Service */}
-      <Section tone="gray" no="03" label="Service" title="提供サービス">
-        <ul className="grid gap-3 md:grid-cols-2">
-          {services.map((service) => (
-            <li
-              key={service.no}
-              className="rounded-lg border border-line bg-card p-6 md:p-8"
-            >
-              <p className="flex gap-3 text-[13px] font-bold tracking-[0.08em] text-sub uppercase">
-                <span className="tabular-nums">{service.no}</span>
-                {service.title}
-              </p>
-              <h3 className="mt-3 text-lg font-bold md:text-xl">
-                {service.titleJa}
-              </h3>
-              <p className="mt-5 text-sm leading-[1.9]">{service.summary}</p>
-            </li>
-          ))}
-        </ul>
-        <MoreLinks>
-          <ButtonLink href="/service#packages">
-            パッケージと料金を見る
-          </ButtonLink>
-          <ButtonLink href="/service#faq">よくある質問</ButtonLink>
-        </MoreLinks>
-      </Section>
+      {/* Service / Packages / Pricing / Process / Why / FAQ / Skills */}
+      <ServiceSections />
 
-      <ContactCta />
+      {/* Contact */}
+      <Section
+        id="contact"
+        tone="gray"
+        no="10"
+        label="Contact"
+        title="ご相談・お見積り"
+        lead="まだ形になっていない段階のご相談も歓迎です。内容を確認のうえ、ご入力いただいたメールアドレスにご連絡します。"
+      >
+        <div className="max-w-[56rem]">
+          <ContactForm />
+        </div>
+      </Section>
     </>
   );
 }
