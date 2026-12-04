@@ -168,6 +168,13 @@ export function ContactForm() {
         <input id="website" name="website" tabIndex={-1} autoComplete="off" />
       </div>
 
+      {state.status === "limited" && (
+        <p role="alert" className="text-sm text-red-700">
+          短時間に続けて送信されたため、受け付けを一時的に止めています。1
+          時間ほどおいて、もう一度お試しください。
+        </p>
+      )}
+
       {state.status === "error" && (
         <p role="alert" className="text-sm text-red-700">
           送信できませんでした。時間をおいて、もう一度お試しください。

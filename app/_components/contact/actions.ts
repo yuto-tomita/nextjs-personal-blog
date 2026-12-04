@@ -1,10 +1,25 @@
 "use server";
 
+import { headers } from "next/headers";
 import { createTransport } from "nodemailer";
+import { takeRateLimit } from "@/lib/rate-limit";
 import { inquiryTypes, type ContactState } from "./schema";
 
 const LIMITS = { name: 100, company: 100, email: 254, message: 5000 } as const;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** 同じ IP アドレスから送れるのは 1 時間に 5 回まで */
+const RATE_LIMIT = { limit: 5, windowMs: 60 * 60 * 1000 } as const;
+
+/** 送信元の IP アドレス。Vercel などのプロキシが付ける x-forwarded-for の先頭を使う */
+async function clientIp() {
+  const h = await headers();
+  return (
+    h.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    h.get("x-real-ip")?.trim() ||
+    "unknown"
+  );
+}
 
 /** 改行を含めない 1 行の値として取り出す（メールヘッダーへの差し込み対策） */
 function line(formData: FormData, key: string) {
@@ -44,6 +59,10 @@ export async function sendInquiry(
   const values = { name, company, email, type, message };
   if (Object.keys(errors).length > 0)
     return { status: "invalid", attempt, errors, values };
+
+  // 入力に問題がなく、実際に送ろうとした回数だけを数える（入力ミスの直しでは減らない）
+  if (!takeRateLimit(await clientIp(), RATE_LIMIT).allowed)
+    return { status: "limited", attempt, values };
 
   const { MAIL_USER, MAIL_PASS, MAIL_FROM } = process.env;
   if (!MAIL_USER || !MAIL_PASS || !MAIL_FROM) {
