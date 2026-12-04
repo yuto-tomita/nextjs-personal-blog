@@ -5,7 +5,8 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { getAllWorks, getWork } from "@/lib/works";
 import { pageMetadata } from "@/lib/metadata";
-import { MoreLink } from "../../_components/more-link";
+import { ButtonLink, MoreLinks } from "../../_components/more-link";
+import { Section } from "../../_components/section";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -39,51 +40,50 @@ export default async function WorkDetailPage({ params }: Props) {
   if (!work) notFound();
 
   return (
-    <article className="container-x pt-20 md:pt-32">
-      <Link
-        href="/works"
-        className="text-xs tracking-[0.25em] text-sub uppercase hover:text-ink"
-      >
-        ← Works
-      </Link>
-
-      <header className="mt-10 grid gap-8 border-b border-ink pb-12 md:grid-cols-12">
-        <div className="md:col-span-9">
-          <p className="text-sm text-sub tabular-nums">
+    <article>
+      <header className="section-y bg-paper">
+        <div className="container-x">
+          <Link
+            href="/works"
+            className="text-[13px] font-bold tracking-[0.08em] text-sub uppercase hover:text-ink"
+          >
+            ← Works
+          </Link>
+          <p className="mt-8 flex items-center gap-3 text-sm text-sub tabular-nums">
             {work.period}
             {work.isSideJob && (
-              <span className="ml-3 rounded-full bg-ink px-3 py-1 text-xs text-paper">
+              <span className="rounded-full bg-ink px-3 py-0.5 text-xs text-paper">
                 副業
               </span>
             )}
           </p>
-          <h1 className="mt-6 text-2xl leading-snug font-bold tracking-tight md:text-4xl">
+          <h1 className="mt-3 max-w-[56rem] text-[1.75rem] leading-snug font-bold tracking-[0.04em] md:text-4xl">
             {work.title}
           </h1>
+          <ul className="mt-6 flex flex-wrap gap-2">
+            {work.tags.map((tag) => (
+              <li
+                key={tag}
+                className="rounded-full border border-line px-3 py-0.5 text-xs text-sub"
+              >
+                {tag}
+              </li>
+            ))}
+          </ul>
         </div>
-        <ul className="flex flex-wrap content-start gap-2 md:col-span-3">
-          {work.tags.map((tag) => (
-            <li
-              key={tag}
-              className="rounded-full border border-line px-3 py-1 text-xs text-sub"
-            >
-              {tag}
-            </li>
-          ))}
-        </ul>
       </header>
 
-      <div className="grid md:grid-cols-12">
-        <div className="markdown pt-12 md:col-span-8 md:col-start-4">
+      <Section tone="gray">
+        <div className="markdown max-w-[56rem] rounded-lg border border-line bg-card p-6 md:p-12">
           <ReactMarkdown remarkPlugins={[remarkGfm]}>
             {work.content}
           </ReactMarkdown>
-          <div className="mt-16 flex flex-wrap gap-x-10 border-t border-line pt-6">
-            <MoreLink href="/works">実績一覧へ戻る</MoreLink>
-            <MoreLink href="/service">提供サービスを見る</MoreLink>
-          </div>
         </div>
-      </div>
+        <MoreLinks>
+          <ButtonLink href="/works">実績一覧へ戻る</ButtonLink>
+          <ButtonLink href="/service">提供サービスを見る</ButtonLink>
+        </MoreLinks>
+      </Section>
     </article>
   );
 }
