@@ -9,6 +9,20 @@
   --color-paper: #ffffff;
   --color-mist: #f5f4f4;
   --color-card: #ffffff;
+  /* 見出し上の小ラベルと本文用のサイズ（スマホでは下の :root で一段大きくする） */
+  --text-label: 0.8125rem;
+  --text-body: 0.9375rem;
+}
+
+/* スマホ表示は文字を一段大きくして読みやすくする */
+@media (width < 48rem) {
+  :root {
+    --text-xs: 0.8125rem;
+    --text-sm: 0.9375rem;
+    --text-base: 1.0625rem;
+    --text-label: 0.875rem;
+    --text-body: 1rem;
+  }
 }
 
 /* 暗いセクション・フッター用。中の text-sub / border-line / bg-card などがそのまま反転する */
@@ -38,7 +52,7 @@
 
   body {
     @apply bg-paper text-ink font-sans;
-    font-size: 1rem;
+    font-size: var(--text-base);
     line-height: 1.8;
     letter-spacing: 0.04em;
   }
@@ -76,7 +90,7 @@
 
 /* Works 詳細の Markdown 本文 */
 .markdown {
-  @apply text-[15px] leading-[1.9] text-ink;
+  @apply text-body leading-[1.9] text-ink;
 }
 .markdown h1,
 .markdown h2 {

@@ -75,7 +75,7 @@ export function ContactForm() {
         className="rounded-lg border border-line bg-card p-6 md:p-10"
       >
         <p className="text-lg font-bold">ご相談を受け付けました。</p>
-        <p className="mt-4 text-[15px] leading-[1.9] text-sub">
+        <p className="mt-4 text-body leading-[1.9] text-sub">
           内容を確認のうえ、ご入力いただいたメールアドレスにご連絡します。
         </p>
       </div>

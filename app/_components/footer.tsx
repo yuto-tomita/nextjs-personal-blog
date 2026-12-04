@@ -16,10 +16,10 @@ export function Footer() {
           </div>
 
           <div className="grid grid-cols-2 gap-x-16 gap-y-3 text-sm">
-            <p className="text-[13px] font-bold tracking-[0.08em] text-sub uppercase">
+            <p className="text-label font-bold tracking-[0.08em] text-sub uppercase">
               Menu
             </p>
-            <p className="text-[13px] font-bold tracking-[0.08em] text-sub uppercase">
+            <p className="text-label font-bold tracking-[0.08em] text-sub uppercase">
               Social
             </p>
             <ul className="space-y-3">

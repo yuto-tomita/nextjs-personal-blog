@@ -31,7 +31,7 @@ export function SectionHead({
 }: HeadProps) {
   return (
     <header>
-      <p className="flex gap-3 text-[13px] font-bold tracking-[0.08em] text-sub uppercase">
+      <p className="flex gap-3 text-label font-bold tracking-[0.08em] text-sub uppercase">
         {no && <span className="tabular-nums">{no}</span>}
         {label}
       </p>

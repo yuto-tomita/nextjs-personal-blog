@@ -45,7 +45,7 @@ export default async function WorkDetailPage({ params }: Props) {
         <div className="container-x">
           <Link
             href="/#works"
-            className="text-[13px] font-bold tracking-[0.08em] text-sub uppercase hover:text-ink"
+            className="text-label font-bold tracking-[0.08em] text-sub uppercase hover:text-ink"
           >
             ← Works
           </Link>

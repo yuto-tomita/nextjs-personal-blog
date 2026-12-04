@@ -35,12 +35,12 @@ export function ServiceSections() {
               key={service.no}
               className="rounded-lg border border-line bg-card p-6 md:p-8"
             >
-              <p className="flex gap-3 text-[13px] font-bold tracking-[0.08em] text-sub uppercase">
+              <p className="flex gap-3 text-label font-bold tracking-[0.08em] text-sub uppercase">
                 <span className="tabular-nums">{service.no}</span>
                 {service.title}
               </p>
               <h3 className="mt-3 text-xl font-bold">{service.titleJa}</h3>
-              <p className="mt-5 text-[15px] leading-[1.9]">
+              <p className="mt-5 text-body leading-[1.9]">
                 {service.summary}
               </p>
               <div className="mt-6 text-sub">
@@ -65,7 +65,7 @@ export function ServiceSections() {
               key={item.id}
               className="flex flex-col rounded-lg border border-line bg-card p-6 md:p-10"
             >
-              <p className="text-[13px] font-bold tracking-[0.08em] text-sub uppercase">
+              <p className="text-label font-bold tracking-[0.08em] text-sub uppercase">
                 {item.label}
               </p>
               <h3 className="mt-3 text-2xl font-bold tracking-[0.02em]">
@@ -78,7 +78,7 @@ export function ServiceSections() {
                 <p className="text-sm text-sub">期間の目安：{item.period}</p>
               </div>
 
-              <p className="mt-6 text-[15px] leading-[1.9]">{item.summary}</p>
+              <p className="mt-6 text-body leading-[1.9]">{item.summary}</p>
 
               <div className="mt-8 grid gap-8 sm:grid-cols-2">
                 <div>
@@ -132,7 +132,7 @@ export function ServiceSections() {
               key={item.step}
               className="rounded-lg border border-line bg-card p-6 md:p-8"
             >
-              <p className="text-[13px] font-bold text-sub tabular-nums">
+              <p className="text-label font-bold text-sub tabular-nums">
                 STEP {item.step}
               </p>
               <h3 className="mt-3 text-lg font-bold">{item.title}</h3>
@@ -155,13 +155,13 @@ export function ServiceSections() {
               key={item.no}
               className="rounded-lg border border-line bg-card p-6 md:p-8"
             >
-              <p className="text-[13px] font-bold text-sub tabular-nums">
+              <p className="text-label font-bold text-sub tabular-nums">
                 {item.no}
               </p>
               <h3 className="mt-3 text-lg font-bold md:text-xl">
                 {item.title}
               </h3>
-              <p className="mt-4 text-[15px] leading-[1.9]">{item.body}</p>
+              <p className="mt-4 text-body leading-[1.9]">{item.body}</p>
             </li>
           ))}
         </ul>
@@ -191,7 +191,7 @@ export function ServiceSections() {
                   +
                 </span>
               </summary>
-              <p className="flex gap-4 px-6 pb-6 text-[15px] leading-[1.9] md:px-8">
+              <p className="flex gap-4 px-6 pb-6 text-body leading-[1.9] md:px-8">
                 <span aria-hidden className="font-bold text-sub">
                   A
                 </span>
