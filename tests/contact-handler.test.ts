@@ -1,5 +1,5 @@
 /**
- * POST /api/contact の処理（lib/contact/handler.ts）のテスト。
+ * POST /api/contact の処理（functions/api/contact.ts）のテスト。
  * Turnstile と Resend への通信はモックに差し替え、実際の外部送信は行わない。
  * 実行: pnpm test（Node の型除去で .ts をそのまま動かす）
  */
@@ -11,7 +11,7 @@ import {
   TURNSTILE_VERIFY_URL,
   type ContactDeps,
   type ContactEnv,
-} from "../lib/contact/handler.ts";
+} from "../functions/api/contact.ts";
 import { validateContact } from "../lib/contact/validate.ts";
 
 const ORIGIN = "https://example.test";

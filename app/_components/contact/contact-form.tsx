@@ -9,7 +9,7 @@ import {
   type ContactField,
   type ContactValues,
 } from "@/lib/contact/validate";
-import type { ContactResponseBody } from "@/lib/contact/handler";
+import type { ContactResponseBody } from "@/functions/api/contact";
 import { packages } from "@/lib/pricing";
 import { Turnstile, type TurnstileHandle } from "./turnstile";
 

@@ -7,7 +7,7 @@
 | フォーム画面 `/contact`                  | `app/contact/page.tsx`, `app/_components/contact/contact-form.tsx` |
 | Turnstile ウィジェット                   | `app/_components/contact/turnstile.tsx`                            |
 | 入力チェック（ブラウザとサーバーで共通） | `lib/contact/validate.ts`                                          |
-| 送信 API `POST /api/contact`             | `functions/api/contact.ts` → 本体は `lib/contact/handler.ts`       |
+| 送信 API `POST /api/contact`             | `functions/api/contact.ts`                                         |
 | Functions を動かすパス                   | `public/_routes.json`（`/api/contact` のみ。他は静的配信のまま）   |
 | テスト                                   | `tests/contact-handler.test.ts`（`pnpm test`）                     |
 
