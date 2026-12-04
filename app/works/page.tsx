@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ContactCta } from "../_components/contact-cta";
 import { PageHero, Section } from "../_components/section";
 import { WorkList } from "../_components/work-list";
 import { MoreLink } from "../_components/more-link";
@@ -26,6 +27,7 @@ export default function WorksPage() {
         <WorkList works={works} />
         <MoreLink href="/service">提供サービスを見る</MoreLink>
       </Section>
+      <ContactCta />
     </>
   );
 }

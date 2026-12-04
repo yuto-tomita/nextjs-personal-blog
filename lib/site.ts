@@ -1,9 +1,9 @@
 export const site = {
   name: "Yuto Tomita",
   nameJa: "冨田 優斗",
-  title: "冨田 優斗 / Yuto Tomita — Software Engineer",
+  title: "冨田 優斗 / Yuto Tomita — 課題解決をサポートするエンジニア",
   description:
-    "ソフトウェアエンジニア 冨田優斗のサイト。Web サイトの制作や業務ツールの実装、生成 AI を活用した業務の自動化、依頼・テスト・確認の流れづくりまでご相談いただけます。",
+    "課題解決をサポートするエンジニア 冨田優斗のサイト。ユーザーの解決したい課題を解くためのサポートを行います。Web サイトの制作や業務ツールの実装、生成 AI を活用した業務の自動化までご相談いただけます。",
   url: (
     process.env.SITE_URL ?? "https://nextjs-personal-blog-five.vercel.app"
   ).replace(/\/$/, ""),
@@ -40,5 +40,6 @@ export const site = {
     { label: "Profile", href: "/#profile" },
     { label: "Works", href: "/works" },
     { label: "Service", href: "/service" },
+    { label: "Contact", href: "/contact" },
   ],
 } as const;

@@ -2,6 +2,7 @@ import Image from "next/image";
 import { Section } from "./_components/section";
 import { WorkList } from "./_components/work-list";
 import { ButtonLink, MoreLink, MoreLinks } from "./_components/more-link";
+import { ContactCta } from "./_components/contact-cta";
 import { services } from "@/lib/services";
 import { getAllWorks } from "@/lib/works";
 import { site } from "@/lib/site";
@@ -17,17 +18,13 @@ export default function Home() {
           <p className="text-[13px] font-bold tracking-[0.08em] text-sub uppercase">
             {site.nameJa} / {site.name} — {site.jobTitle}
           </p>
-          <h1 className="mt-6 text-[clamp(2.75rem,8vw,6.5rem)] leading-[1.05] font-bold tracking-tight">
-            Building software
+          <h1 className="mt-6 text-[clamp(1.75rem,7vw,5rem)] leading-[1.2] font-bold tracking-[0.02em]">
+            課題解決を
             <br />
-            that lasts.
+            サポートするエンジニア
           </h1>
           <p className="mt-8 max-w-[46rem] text-base leading-[1.9] md:mt-10 md:text-lg">
-            <strong className="font-bold">
-              LP の更新から、業務ツールの実装まで。
-            </strong>
-            <br />
-            ソフトウェアエンジニアの冨田優斗です。実装だけでなく、依頼・テスト・確認の流れも一緒に整え、安心して任せられる進め方をつくります。
+            ユーザーの解決したい課題を解くためのサポートを行います。
           </p>
           <MoreLinks>
             <ButtonLink href="/works" variant="solid">
@@ -113,26 +110,33 @@ export default function Home() {
       </Section>
 
       {/* Service */}
-      <Section tone="dark" no="03" label="Service" title="提供サービス">
+      <Section tone="gray" no="03" label="Service" title="提供サービス">
         <ul className="grid gap-3 md:grid-cols-2">
           {services.map((service) => (
             <li
               key={service.no}
               className="rounded-lg border border-line bg-card p-6 md:p-8"
             >
-              <p className="text-[13px] font-bold text-sub tabular-nums">
-                {service.no}
+              <p className="flex gap-3 text-[13px] font-bold tracking-[0.08em] text-sub uppercase">
+                <span className="tabular-nums">{service.no}</span>
+                {service.title}
               </p>
               <h3 className="mt-3 text-lg font-bold md:text-xl">
-                {service.title}
+                {service.titleJa}
               </h3>
-              <p className="mt-1 text-sm text-sub">{service.titleJa}</p>
               <p className="mt-5 text-sm leading-[1.9]">{service.summary}</p>
             </li>
           ))}
         </ul>
-        <MoreLink href="/service">サービスの詳細を見る</MoreLink>
+        <MoreLinks>
+          <ButtonLink href="/service#packages">
+            パッケージと料金を見る
+          </ButtonLink>
+          <ButtonLink href="/service#faq">よくある質問</ButtonLink>
+        </MoreLinks>
       </Section>
+
+      <ContactCta />
     </>
   );
 }

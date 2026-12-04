@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ContactCta } from "../../_components/contact-cta";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
@@ -84,6 +85,7 @@ export default async function WorkDetailPage({ params }: Props) {
           <ButtonLink href="/service">提供サービスを見る</ButtonLink>
         </MoreLinks>
       </Section>
+      <ContactCta />
     </article>
   );
 }
