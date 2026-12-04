@@ -3,7 +3,6 @@ import { Section } from "./_components/section";
 import { WorkList } from "./_components/work-list";
 import { ButtonLink, MoreLinks } from "./_components/more-link";
 import { ServiceSections } from "./_components/service-sections";
-import { ContactForm } from "./_components/contact/contact-form";
 import { getAllWorks } from "@/lib/works";
 import { site } from "@/lib/site";
 
@@ -121,9 +120,12 @@ export default function Home() {
         title="ご相談・お見積り"
         lead="まだ形になっていない段階のご相談も歓迎です。内容を確認のうえ、ご入力いただいたメールアドレスにご連絡します。"
       >
-        <div className="max-w-[56rem]">
-          <ContactForm />
-        </div>
+        {/* フォームは /contact に置き、ここは入口にする */}
+        <MoreLinks>
+          <ButtonLink href="/contact" variant="solid">
+            お問い合わせフォームへ
+          </ButtonLink>
+        </MoreLinks>
       </Section>
     </>
   );

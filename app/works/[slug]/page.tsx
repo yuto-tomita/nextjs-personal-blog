@@ -81,7 +81,7 @@ export default async function WorkDetailPage({ params }: Props) {
         </div>
         <MoreLinks>
           <ButtonLink href="/#works">実績一覧へ戻る</ButtonLink>
-          <ButtonLink href="/#contact">相談する</ButtonLink>
+          <ButtonLink href="/contact">相談する</ButtonLink>
         </MoreLinks>
       </Section>
     </article>
