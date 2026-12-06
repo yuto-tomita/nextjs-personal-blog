@@ -1,4 +1,6 @@
 export const site = {
+  /** ヘッダーに出すサイト名（ブランド名） */
+  brand: "Devanect",
   name: "Yuto Tomita",
   nameJa: "冨田 優斗",
   title: "冨田 優斗 / Yuto Tomita — 課題解決をサポートするエンジニア",

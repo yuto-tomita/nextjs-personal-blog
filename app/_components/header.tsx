@@ -25,7 +25,7 @@ export function Header() {
           onClick={() => setOpen(false)}
           className="text-base font-bold tracking-[0.02em] whitespace-nowrap"
         >
-          {site.name}
+          {site.brand}
         </Link>
 
         {/* PC: 横並びのリンク */}

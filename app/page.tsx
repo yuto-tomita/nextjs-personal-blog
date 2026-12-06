@@ -17,7 +17,7 @@ export default function Home() {
       <section className="section-y bg-paper">
         <div className="container-x md:py-8">
           <p className="text-label font-bold tracking-[0.08em] text-sub uppercase">
-            {site.nameJa} / {site.name} — {site.jobTitle}
+            {site.jobTitle}
           </p>
           <h1 className="mt-6 text-[clamp(1.75rem,7vw,5rem)] leading-[1.2] font-bold tracking-[0.02em]">
             課題解決を
