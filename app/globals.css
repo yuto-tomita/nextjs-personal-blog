@@ -119,6 +119,16 @@
 .markdown li::marker {
   @apply text-sub;
 }
+/* チェックリスト（GFM の - [ ]）: 黒丸を消し、チェックボックスを行頭に置く */
+.markdown ul.contains-task-list {
+  @apply list-none pl-0;
+}
+.markdown .task-list-item {
+  @apply flex gap-3;
+}
+.markdown .task-list-item input {
+  @apply mt-[0.55em] size-4 shrink-0 accent-ink;
+}
 .markdown a {
   @apply underline underline-offset-4 break-all hover:text-sub;
 }
