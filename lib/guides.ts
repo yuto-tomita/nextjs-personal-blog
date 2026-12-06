@@ -25,7 +25,12 @@ const DATE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 const DESCRIPTION_MAX = 120;
 
 function readDate(file: string, key: string, value: unknown) {
-  if (typeof value !== "string" || !DATE.test(value)) {
+  // 形式に加えて、2026-02-31 のような存在しない日付も弾く
+  const valid =
+    typeof value === "string" &&
+    DATE.test(value) &&
+    new Date(`${value}T00:00:00Z`).toISOString().startsWith(value);
+  if (!valid) {
     throw new Error(
       `${file}: ${key} は "YYYY-MM-DD" の文字列で指定してください`,
     );
@@ -51,15 +56,21 @@ function parseGuide(file: string): Guide {
     throw new Error(`${file}: 本文に # 見出しは使わず ## から始めてください`);
   }
 
+  const published = readDate(file, "published", data.published);
+  const updated =
+    data.updated === undefined
+      ? undefined
+      : readDate(file, "updated", data.updated);
+  if (updated && updated < published) {
+    throw new Error(`${file}: updated は published 以降の日付にしてください`);
+  }
+
   return {
     slug: file.replace(/\.md$/, ""),
     title,
     description,
-    published: readDate(file, "published", data.published),
-    updated:
-      data.updated === undefined
-        ? undefined
-        : readDate(file, "updated", data.updated),
+    published,
+    updated,
     content,
   };
 }
