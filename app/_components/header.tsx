@@ -4,6 +4,19 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { site } from "@/lib/site";
 
+/** 常に表示する相談の入口（ヘッダーに 1 つだけ。画面下には固定ボタンを置かない） */
+function ConsultLink({ onClick }: { onClick?: () => void }) {
+  return (
+    <Link
+      href="/#contact"
+      onClick={onClick}
+      className="inline-flex h-9 items-center rounded-full bg-ink px-4 text-sm font-bold whitespace-nowrap text-paper transition-colors hover:bg-sub"
+    >
+      無料相談
+    </Link>
+  );
+}
+
 export function Header() {
   const [open, setOpen] = useState(false);
 
@@ -41,37 +54,43 @@ export function Header() {
                 </Link>
               </li>
             ))}
+            <li>
+              <ConsultLink />
+            </li>
           </ul>
         </nav>
 
-        {/* スマホ: ハンバーガーボタン */}
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          aria-label={open ? "メニューを閉じる" : "メニューを開く"}
-          onClick={() => setOpen((value) => !value)}
-          className="-mr-2 flex size-11 flex-col items-center justify-center gap-1.5 md:hidden"
-        >
-          <span
-            aria-hidden
-            className={`h-0.5 w-6 bg-ink transition-transform ${
-              open ? "translate-y-2 rotate-45" : ""
-            }`}
-          />
-          <span
-            aria-hidden
-            className={`h-0.5 w-6 bg-ink transition-opacity ${
-              open ? "opacity-0" : ""
-            }`}
-          />
-          <span
-            aria-hidden
-            className={`h-0.5 w-6 bg-ink transition-transform ${
-              open ? "-translate-y-2 -rotate-45" : ""
-            }`}
-          />
-        </button>
+        <div className="flex items-center gap-3 md:hidden">
+          <ConsultLink onClick={() => setOpen(false)} />
+          {/* スマホ: ハンバーガーボタン */}
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={open ? "メニューを閉じる" : "メニューを開く"}
+            onClick={() => setOpen((value) => !value)}
+            className="-mr-2 flex size-11 flex-col items-center justify-center gap-1.5 md:hidden"
+          >
+            <span
+              aria-hidden
+              className={`h-0.5 w-6 bg-ink transition-transform ${
+                open ? "translate-y-2 rotate-45" : ""
+              }`}
+            />
+            <span
+              aria-hidden
+              className={`h-0.5 w-6 bg-ink transition-opacity ${
+                open ? "opacity-0" : ""
+              }`}
+            />
+            <span
+              aria-hidden
+              className={`h-0.5 w-6 bg-ink transition-transform ${
+                open ? "-translate-y-2 -rotate-45" : ""
+              }`}
+            />
+          </button>
+        </div>
       </div>
 
       {/* スマホ: 開いたときのメニュー */}

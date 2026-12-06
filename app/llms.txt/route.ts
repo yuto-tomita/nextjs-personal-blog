@@ -1,6 +1,12 @@
 import { site } from "@/lib/site";
-import { assurances, homepage, services, workflow } from "@/lib/services";
-import { faqs, packages, priceList } from "@/lib/pricing";
+import {
+  assurances,
+  homepage,
+  intake,
+  services,
+  workflow,
+} from "@/lib/services";
+import { faqs, offers } from "@/lib/pricing";
 import { getWorksByCareer } from "@/lib/works";
 
 /**
@@ -30,6 +36,13 @@ export function GET() {
       (item) => `- [${item.titleJa}](${url("#service")}): ${item.summary}`,
     ),
     "",
+    `### [${intake.title}](${url("#intake")})`,
+    "",
+    intake.lead,
+    "",
+    ...intake.points.map((item) => `- ご相談いただける形: ${item}`),
+    `- 金額: ${intake.price}`,
+    "",
     `### [${homepage.title}](${url("#homepage")})`,
     "",
     homepage.lead,
@@ -40,18 +53,15 @@ export function GET() {
     ...homepage.includes.map((item) => `- 対応する内容: ${item}`),
     "- 金額: ページ数や内容をお伺いしたうえでお見積り（料金の目安の「Web サイト制作」を参照）",
     "",
-    "## パッケージ",
+    "## メニューと料金の目安",
     "",
-    ...packages.map(
-      (item) =>
-        `- [${item.name}](${url("#packages")}): ${item.price}（期間の目安 ${item.period}）。${item.summary}`,
-    ),
+    "初回のご相談とお見積りは無料です。制作・調査の作業は有料です。実際の金額は内容をお伺いしたうえでお見積りします。",
     "",
-    "## 料金の目安",
-    "",
-    ...priceList.map(
-      (item) => `- ${item.name}: ${item.price}（${item.period}）${item.note}`,
-    ),
+    ...offers.flatMap((item) => [
+      `- [${item.name}](${url("#pricing")}): ${item.price}（期間の目安 ${item.period}・${item.note}）。${item.summary}`,
+      `  - こんな方に: ${item.forWhom}`,
+      ...(item.separately ? [`  - 別途ご相談: ${item.separately}`] : []),
+    ]),
     "",
     "## 進め方",
     "",

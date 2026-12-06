@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 import { takeRateLimit } from "@/lib/rate-limit";
-import { inquiryTypes, type ContactState } from "./schema";
+import { isInquiryType, type ContactState } from "./schema";
 
 const LIMITS = { name: 100, company: 100, email: 254, message: 5000 } as const;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -56,8 +56,9 @@ export async function sendInquiry(
     errors.company = "100 文字以内で入力してください";
   if (!email || email.length > LIMITS.email || !EMAIL.test(email))
     errors.email = "メールアドレスを正しく入力してください";
-  if (!(inquiryTypes as readonly string[]).includes(type))
-    errors.type = "ご相談の種類を選んでください";
+  // ご相談の種類は任意。選ぶ場合は一覧にある値だけを受け付ける
+  if (type && !isInquiryType(type))
+    errors.type = "ご相談の種類を一覧から選び直してください";
   if (!message) errors.message = "ご相談内容を入力してください";
   else if (message.length > LIMITS.message)
     errors.message = "5000 文字以内で入力してください";
@@ -77,6 +78,7 @@ export async function sendInquiry(
     return { status: "error", attempt, values };
   }
   const { RESEND_API_KEY, CONTACT_FROM, CONTACT_TO } = process.env;
+  const typeLabel = type || "（未選択）";
 
   try {
     const res = await fetch(RESEND_ENDPOINT, {
@@ -90,12 +92,12 @@ export async function sendInquiry(
         to: [CONTACT_TO],
         // 返信先だけは、上で検証したフォームのメールアドレスにする
         reply_to: email,
-        subject: `【サイトからのご相談】${type}`,
+        subject: `【サイトからのご相談】${typeLabel}`,
         text: [
           `お名前: ${name}`,
           `会社名: ${company || "（未入力）"}`,
           `メールアドレス: ${email}`,
-          `ご相談の種類: ${type}`,
+          `ご相談の種類: ${typeLabel}`,
           "",
           message,
         ].join("\n"),

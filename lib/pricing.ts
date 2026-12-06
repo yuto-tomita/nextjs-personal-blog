@@ -1,31 +1,61 @@
 /**
- * 料金・パッケージ・FAQ のデータ。
+ * 提供メニュー（料金の目安）・FAQ のデータ。
  *
  * DRAFT(2026-12-04): 金額・期間・含まれる内容は Claude が個人の副業案件の相場感から置いた下書き。
  * 公開前に冨田さんが確認・修正する（ユーザー承認済みの進め方）。
  * 返信までの日数・支払い条件・契約形態・インボイス等の取引条件は未決定のため、意図的に載せていない。
  */
 
-export type Package = {
+import type { InquiryType } from "./inquiry";
+import { homepage } from "./services";
+
+/**
+ * 提供メニューと料金の目安（元データはここ 1 か所。画面・/llms.txt・構造化データはすべてここから作る）。
+ * 金額・期間・目安の文言は 2026-12 時点の掲載内容をそのまま引き継いでいる。新しい料金・納期は決めていない。
+ */
+export type Offer = {
   id: string;
   label: string;
   name: string;
-  catch: string;
+  /** フォームで選ぶ「ご相談の種類」 */
+  inquiryType: InquiryType;
   price: string;
   period: string;
+  /** 料金の目安の前提（ページ数・範囲など） */
+  note: string;
   summary: string;
   includes: readonly string[];
-  forWhom: readonly string[];
+  /** こんな方に（状況 → 何を頼みたい人か、を 1 文で） */
+  forWhom: string;
+  /** この料金に含まれず、別途ご相談になるもの（あるときだけ） */
+  separately?: string;
 };
 
-export const packages: readonly Package[] = [
+export const offers: readonly Offer[] = [
+  {
+    id: "website",
+    label: "Website",
+    name: "Web サイト制作",
+    inquiryType: "ホームページ制作・改修",
+    price: "¥6万〜",
+    period: "1〜2か月",
+    note: "5〜10ページ程度",
+    summary:
+      "会社や店舗のホームページを、新規制作・既存サイトの改修のどちらでもお引き受けします。",
+    includes: homepage.includes,
+    forWhom:
+      "会社や店舗のホームページが無い・古くなっていて、新しく作るか見直したい方に。",
+    separately:
+      "予約・見積もりの受付の仕組みや、外部サービスとの連携はこの料金に含みません。内容をお伺いして別途お見積りします。",
+  },
   {
     id: "lp",
     label: "LP Production",
     name: "LP 制作・更新",
-    catch: "広告やキャンペーン用の LP を、計測まで含めて公開する",
+    inquiryType: "LP 制作・更新",
     price: "¥15万〜",
     period: "2〜3週間",
+    note: "1ページ・原稿や素材をご支給いただく場合",
     summary:
       "LP・サービス紹介ページの新規制作と、公開後の更新をお引き受けします。表示確認用のプレビューをお渡しし、ご確認いただいてから公開します。",
     includes: [
@@ -35,19 +65,31 @@ export const packages: readonly Package[] = [
       "確認用プレビューでの事前確認",
       "公開作業",
     ],
-    forWhom: [
-      "広告用の LP を早く出したい",
-      "LP の小さな修正をすぐ反映できる相手がほしい",
-      "公開後の計測まで任せたい",
-    ],
+    forWhom:
+      "広告やキャンペーン用の LP を早く公開したく、公開後の修正や計測まで任せたい方に。",
+  },
+  {
+    id: "system",
+    label: "System Enhancement",
+    name: "既存 Web システムの機能追加・改修",
+    inquiryType: "既存 Web システムの機能追加・改修",
+    price: "¥4万〜",
+    period: "内容に応じて",
+    note: "現状の調査から実装・確認まで",
+    summary:
+      "お使いの Web システムの現状を調査したうえで、機能の追加や改修を行い、動作の確認までお引き受けします。",
+    includes: ["現状の調査", "機能の追加・改修の実装", "動作の確認"],
+    forWhom:
+      "お使いの Web システムに機能を足したい・直したいが、頼める開発者がいない方に。",
   },
   {
     id: "ai",
     label: "AI Automation PoC",
-    name: "AI 業務自動化 PoC",
-    catch: "繰り返しの業務を、まず小さく自動化して効果を確かめる",
+    name: "AI 業務自動化の試験導入（PoC）",
+    inquiryType: "AI 業務自動化",
     price: "¥20万〜",
     period: "2〜4週間",
+    note: "生成 AI・AI エージェント・スプレッドシート連携",
     summary:
       "業務の流れをお聞きして、生成 AI・AI エージェントやスプレッドシートで自動化できる工程を整理し、実際に動く形で試作します。効果を確かめてから本開発に進むかを判断できます。",
     includes: [
@@ -57,19 +99,17 @@ export const packages: readonly Package[] = [
       "試作の効果の確認",
       "本開発に進む場合の進め方・お見積り",
     ],
-    forWhom: [
-      "AI を使いたいが、何から始めればいいか分からない",
-      "同じ作業を毎日・毎週くり返している",
-      "いきなり大きな開発を頼むのは不安",
-    ],
+    forWhom:
+      "同じ作業を毎日・毎週くり返していて、まず小さく自動化できるかを試したい方に。",
   },
   {
     id: "spot",
     label: "Spot Fix",
     name: "スポット修正・調査",
-    catch: "既存の Web システムの小さな修正や不具合調査を、単発で",
+    inquiryType: "スポット修正・調査",
     price: "¥1万〜",
-    period: "内容に応じてご相談",
+    period: "内容に応じて",
+    note: "文言・表示の修正、不具合調査、原因の切り分け",
     summary:
       "既存 Web システムの文言・表示の修正、不具合の原因調査、ちょっとした機能追加を単発でお引き受けします。調査だけのご依頼も可能です。",
     includes: [
@@ -77,19 +117,17 @@ export const packages: readonly Package[] = [
       "修正または調査結果のご報告",
       "影響範囲の確認",
     ],
-    forWhom: [
-      "小さな修正を頼める相手がいない",
-      "不具合の原因が分からず困っている",
-      "他社が作ったシステムを少し直したい",
-    ],
+    forWhom:
+      "サイトやシステムの小さな修正や不具合の原因調査を、単発で頼みたい方に。",
   },
   {
     id: "advisory",
     label: "Technical Advisory",
     name: "技術顧問",
-    catch: "技術選定や開発の進め方を、月単位で相談できる",
+    inquiryType: "技術顧問",
     price: "月 ¥5万〜",
     period: "月単位",
+    note: "技術選定・コードレビュー・開発体制のご相談",
     summary:
       "技術選定、設計方針、コードレビュー、開発ルールやテストの整備など、開発チームの相談役として月単位で伴走します。",
     includes: [
@@ -98,56 +136,8 @@ export const packages: readonly Package[] = [
       "開発ルール・テスト・確認フローの整備のご支援",
       "チャットでのご相談",
     ],
-    forWhom: [
-      "社内にフロントエンドに詳しい人がいない",
-      "技術的な判断を相談できる相手がほしい",
-      "開発の進め方や品質を見直したい",
-    ],
-  },
-];
-
-/** 料金の目安（すべて税別・下書き） */
-export const priceList: readonly {
-  name: string;
-  period: string;
-  note: string;
-  price: string;
-}[] = [
-  {
-    name: "スポット修正・調査",
-    period: "内容に応じて",
-    note: "文言・表示の修正、不具合調査、原因の切り分け",
-    price: "¥1万〜",
-  },
-  {
-    name: "LP 制作",
-    period: "2〜3週間",
-    note: "1ページ・原稿や素材をご支給いただく場合",
-    price: "¥15万〜",
-  },
-  {
-    name: "Web サイト制作",
-    period: "1〜2か月",
-    note: "5〜10ページ程度",
-    price: "¥6万〜",
-  },
-  {
-    name: "既存 Web システムの機能追加・改修",
-    period: "内容に応じて",
-    note: "現状の調査から実装・確認まで",
-    price: "¥4万〜",
-  },
-  {
-    name: "AI 業務自動化 PoC",
-    period: "2〜4週間",
-    note: "生成 AI・AI エージェント・スプレッドシート連携",
-    price: "¥20万〜",
-  },
-  {
-    name: "技術顧問",
-    period: "月単位",
-    note: "技術選定・コードレビュー・開発体制のご相談",
-    price: "月 ¥5万〜",
+    forWhom:
+      "社内に技術的な判断を相談できる人がおらず、月単位で継続して相談したい方に。",
   },
 ];
 

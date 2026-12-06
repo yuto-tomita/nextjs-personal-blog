@@ -1,10 +1,5 @@
-import { packages } from "@/lib/pricing";
-
-/** フォームの「ご相談の種類」。パッケージ名 + その他 */
-export const inquiryTypes = [
-  ...packages.map((item) => item.name),
-  "その他・まだ決まっていない",
-] as const;
+/** フォームの「ご相談の種類」（選ぶのは任意） */
+export { inquiryTypes, isInquiryType } from "@/lib/inquiry";
 
 export type ContactFields = "name" | "company" | "email" | "type" | "message";
 
