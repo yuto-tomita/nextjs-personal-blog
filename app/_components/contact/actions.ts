@@ -1,12 +1,18 @@
 "use server";
 
 import { headers } from "next/headers";
-import { createTransport } from "nodemailer";
 import { takeRateLimit } from "@/lib/rate-limit";
 import { inquiryTypes, type ContactState } from "./schema";
 
 const LIMITS = { name: 100, company: 100, email: 254, message: 5000 } as const;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Resend のメール送信 API（https://resend.com/docs/api-reference/emails/send-email） */
+const RESEND_ENDPOINT = "https://api.resend.com/emails";
+/** Resend が応答しないときに待つ上限 */
+const RESEND_TIMEOUT_MS = 10_000;
+/** 送信に必要な環境変数（値はログに出さない） */
+const REQUIRED_ENV = ["RESEND_API_KEY", "CONTACT_FROM", "CONTACT_TO"] as const;
 
 /** 同じ IP アドレスから送れるのは 1 時間に 5 回まで */
 const RATE_LIMIT = { limit: 5, windowMs: 60 * 60 * 1000 } as const;
@@ -64,33 +70,49 @@ export async function sendInquiry(
   if (!takeRateLimit(await clientIp(), RATE_LIMIT).allowed)
     return { status: "limited", attempt, values };
 
-  const { MAIL_USER, MAIL_PASS, MAIL_FROM } = process.env;
-  if (!MAIL_USER || !MAIL_PASS || !MAIL_FROM) {
-    console.error("[contact] MAIL_USER / MAIL_PASS / MAIL_FROM が未設定です");
+  // 送信元・宛先は環境変数で固定する（フォームの入力では変えられない）
+  const missing = REQUIRED_ENV.filter((key) => !process.env[key]);
+  if (missing.length > 0) {
+    console.error(`[contact] 環境変数が未設定です: ${missing.join(", ")}`);
     return { status: "error", attempt, values };
   }
+  const { RESEND_API_KEY, CONTACT_FROM, CONTACT_TO } = process.env;
 
   try {
-    await createTransport({
-      service: "gmail",
-      auth: { user: MAIL_USER, pass: MAIL_PASS },
-    }).sendMail({
-      from: MAIL_FROM,
-      to: MAIL_FROM,
-      replyTo: email,
-      subject: `【サイトからのご相談】${type}`,
-      text: [
-        `お名前: ${name}`,
-        `会社名: ${company || "（未入力）"}`,
-        `メールアドレス: ${email}`,
-        `ご相談の種類: ${type}`,
-        "",
-        message,
-      ].join("\n"),
+    const res = await fetch(RESEND_ENDPOINT, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: CONTACT_FROM,
+        to: [CONTACT_TO],
+        // 返信先だけは、上で検証したフォームのメールアドレスにする
+        reply_to: email,
+        subject: `【サイトからのご相談】${type}`,
+        text: [
+          `お名前: ${name}`,
+          `会社名: ${company || "（未入力）"}`,
+          `メールアドレス: ${email}`,
+          `ご相談の種類: ${type}`,
+          "",
+          message,
+        ].join("\n"),
+      }),
+      signal: AbortSignal.timeout(RESEND_TIMEOUT_MS),
     });
+    if (!res.ok) {
+      // 応答の本文やフォームの内容は出さず、ステータスだけ残す
+      console.error(`[contact] メール送信に失敗しました（HTTP ${res.status}）`);
+      return { status: "error", attempt, values };
+    }
     return { status: "success", attempt };
   } catch (error) {
-    console.error("[contact] メール送信に失敗しました", error);
+    // 通信エラー・タイムアウト。エラーの種類だけ残す
+    console.error(
+      `[contact] メール送信に失敗しました（${error instanceof Error ? error.name : "unknown"}）`,
+    );
     return { status: "error", attempt, values };
   }
 }
