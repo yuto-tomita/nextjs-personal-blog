@@ -19,20 +19,25 @@ export default function Home() {
           <p className="text-label font-bold tracking-[0.08em] text-sub uppercase">
             {site.nameJa} / {site.name} — {site.jobTitle}
           </p>
-          <h1 className="mt-6 text-[clamp(1.75rem,7vw,5rem)] leading-[1.2] font-bold tracking-[0.02em]">
-            課題解決を
-            <br />
-            サポートするエンジニア
+          <h1 className="mt-6 text-[clamp(1.75rem,6vw,4.25rem)] leading-[1.3] font-bold tracking-[0.02em]">
+            ホームページ制作から、
+            <br className="hidden sm:block" />
+            予約・見積もりの受付まで。
           </h1>
           <p className="mt-8 max-w-[46rem] text-base leading-[1.9] md:mt-10 md:text-lg">
-            ユーザーの解決したい課題を解くためのサポートを行います。
+            不動産・設備・修理などの会社向けに、希望日や写真が最初からそろって届く仕組みを作ります。既存サイトへの追加や、ホームページの新規制作もご相談ください。
           </p>
           <MoreLinks>
-            <ButtonLink href="#works" variant="solid">
-              実績を見る
+            <ButtonLink href="#contact" variant="solid">
+              無料で相談する
             </ButtonLink>
             <ButtonLink href="#service">提供サービスを見る</ButtonLink>
           </MoreLinks>
+          <p className="mt-5 max-w-[46rem] text-sm leading-relaxed text-sub">
+            要件が固まっていなくても大丈夫です。内容を確認し、メールで進め方をご案内します。
+            <br />
+            初回のご相談とお見積りは無料です（制作・調査の作業は有料です）。
+          </p>
         </div>
       </section>
 
@@ -137,13 +142,29 @@ export default function Home() {
       {/* Contact */}
       <Section
         id="contact"
-        tone="gray"
-        no="10"
+        no="09"
         label="Contact"
         title="ご相談・お見積り"
-        lead="まだ形になっていない段階のご相談も歓迎です。内容を確認のうえ、ご入力いただいたメールアドレスにご連絡します。"
+        lead="要件が固まっていなくても大丈夫です。内容を確認し、ご入力いただいたメールアドレスに、メールで進め方をご案内します。"
       >
         <div className="max-w-[56rem]">
+          <ul className="mb-6 grid gap-2 text-sm leading-relaxed">
+            <li className="flex gap-3">
+              <span
+                aria-hidden
+                className="mt-[0.7em] h-px w-3 shrink-0 bg-ink"
+              />
+              初回のご相談とお見積りは無料です。制作・調査の作業は、お見積りに合意いただいてから有料で進めます。
+            </li>
+            <li className="flex gap-3">
+              <span
+                aria-hidden
+                className="mt-[0.7em] h-px w-3 shrink-0 bg-ink"
+              />
+              業務委託契約書や
+              NDA（秘密保持契約）の締結にも対応しています。貴社でご用意の書式でもかまいません。
+            </li>
+          </ul>
           <ContactForm />
         </div>
       </Section>

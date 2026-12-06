@@ -120,6 +120,42 @@ describe("sendInquiry（Resend 経由）", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("ご相談の種類は未選択でも受け付け、件名と本文に（未選択）と書く", async () => {
+    const result = await sendInquiry(initial, form({ ...VALID, type: "" }));
+
+    expect(result.status).toBe("success");
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(body.subject).toBe("【サイトからのご相談】（未選択）");
+    expect(body.text).toContain("ご相談の種類: （未選択）");
+  });
+
+  it("会社名は任意（未入力でも受け付ける）", async () => {
+    const result = await sendInquiry(initial, form({ ...VALID, company: "" }));
+    expect(result.status).toBe("success");
+  });
+
+  it("新しい種類（受付の仕組み作り）も受け付ける", async () => {
+    const result = await sendInquiry(
+      initial,
+      form({ ...VALID, type: "受付の仕組み作り" }),
+    );
+    expect(result.status).toBe("success");
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).subject).toBe(
+      "【サイトからのご相談】受付の仕組み作り",
+    );
+  });
+
+  it("一覧に無い種類は入力エラーにして送らない（入力値は返す）", async () => {
+    const result = await sendInquiry(
+      initial,
+      form({ ...VALID, type: "改ざんされた値" }),
+    );
+    expect(result.status).toBe("invalid");
+    expect(result.errors?.type).toBeDefined();
+    expect(result.values?.message).toBe(VALID.message);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("入力ミスは送らず、入力値を返す", async () => {
     const result = await sendInquiry(
       initial,

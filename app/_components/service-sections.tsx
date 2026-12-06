@@ -5,11 +5,12 @@ import { PackageCta } from "./contact/package-cta";
 import {
   assurances,
   homepage,
+  intake,
   services,
   stack,
   workflow,
 } from "@/lib/services";
-import { faqs, packages, priceList } from "@/lib/pricing";
+import { faqs, offers } from "@/lib/pricing";
 
 function Bullets({ items }: { items: readonly string[] }) {
   return (
@@ -54,6 +55,32 @@ export function ServiceSections() {
             </li>
           ))}
         </ol>
+
+        <section
+          id="intake"
+          aria-labelledby="intake-title"
+          className="mt-3 scroll-mt-16 rounded-lg border border-line bg-card p-6 md:p-10"
+        >
+          <p className="text-label font-bold tracking-[0.08em] text-sub uppercase">
+            Booking &amp; Estimate Intake
+          </p>
+          <h3 id="intake-title" className="mt-3 text-2xl font-bold">
+            {intake.title}
+          </h3>
+          <p className="mt-5 max-w-[46rem] text-body leading-[1.9]">
+            {intake.lead}
+          </p>
+          <div className="mt-8">
+            <p className="mb-3 text-sm font-bold">ご相談いただける形</p>
+            <Bullets items={intake.points} />
+          </div>
+          <p className="mt-8 border-t border-line pt-6 text-sm leading-relaxed text-sub">
+            {intake.price}
+          </p>
+          <div className="mt-8">
+            <PackageCta type="受付の仕組み作り" />
+          </div>
+        </section>
 
         <section
           id="homepage"
@@ -103,24 +130,23 @@ export function ServiceSections() {
             </Link>
             もあわせてご覧ください。
           </p>
-          <MoreLinks>
-            <ButtonLink href="#contact" variant="solid">
-              ホームページ制作を相談する
-            </ButtonLink>
-          </MoreLinks>
+          <div className="mt-8">
+            <PackageCta type="ホームページ制作・改修" />
+          </div>
         </section>
       </Section>
 
       <Section
-        id="packages"
+        id="pricing"
         tone="gray"
         no="04"
-        label="Packages"
-        title="パッケージ"
-        lead="よくあるご依頼を、内容・期間・料金の目安が分かる形にまとめました。当てはまらないご依頼もご相談ください。"
+        label="Menu & Pricing"
+        title="メニューと料金の目安"
+        lead="よくあるご依頼の内容と、期間・料金の目安です。実際の金額は、内容をお伺いしたうえでお見積りします。初回のご相談とお見積りは無料で、制作・調査の作業は有料です。"
       >
-        <ul className="grid gap-3 lg:grid-cols-2">
-          {packages.map((item) => (
+        {/* 旧「パッケージ」へのリンク（/#packages）もここに着くようにする */}
+        <ul id="packages" className="grid scroll-mt-16 gap-3 lg:grid-cols-2">
+          {offers.map((item) => (
             <li
               key={item.id}
               className="flex flex-col rounded-lg border border-line bg-card p-6 md:p-10"
@@ -131,61 +157,43 @@ export function ServiceSections() {
               <h3 className="mt-3 text-2xl font-bold tracking-[0.02em]">
                 {item.name}
               </h3>
-              <p className="mt-2 text-sm text-sub">{item.catch}</p>
 
-              <div className="mt-6 flex flex-wrap items-baseline gap-x-4 gap-y-1 border-y border-line py-5">
-                <p className="text-3xl font-bold tabular-nums">{item.price}</p>
-                <p className="text-sm text-sub">期間の目安：{item.period}</p>
+              <div className="mt-6 border-y border-line py-5">
+                <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                  <p className="text-3xl font-bold tabular-nums">
+                    {item.price}
+                  </p>
+                  <p className="text-sm text-sub">期間の目安：{item.period}</p>
+                </div>
+                <p className="mt-2 text-sm text-sub">目安：{item.note}</p>
+              </div>
+
+              <div className="mt-6 rounded-lg bg-mist px-5 py-4">
+                <p className="text-sm font-bold">こんな方に</p>
+                <p className="mt-1 text-sm leading-relaxed">{item.forWhom}</p>
               </div>
 
               <p className="mt-6 text-body leading-[1.9]">{item.summary}</p>
 
-              <div className="mt-8 grid gap-8 sm:grid-cols-2">
-                <div>
-                  <p className="mb-3 text-sm font-bold">含まれるもの</p>
-                  <Bullets items={item.includes} />
-                </div>
-                <div>
-                  <p className="mb-3 text-sm font-bold">こんな方に</p>
-                  <Bullets items={item.forWhom} />
-                </div>
+              <div className="mt-6">
+                <p className="mb-3 text-sm font-bold">含まれるもの</p>
+                <Bullets items={item.includes} />
               </div>
+              {item.separately && (
+                <p className="mt-6 text-sm leading-relaxed text-sub">
+                  ※ {item.separately}
+                </p>
+              )}
 
               <div className="mt-auto pt-10">
-                <PackageCta type={item.name} />
+                <PackageCta type={item.inquiryType} />
               </div>
             </li>
           ))}
         </ul>
       </Section>
 
-      <Section
-        id="pricing"
-        no="05"
-        label="Pricing"
-        title="料金の目安"
-        lead="代表的なご依頼の料金の目安です。実際の金額は、内容をお伺いしたうえでご提案します。"
-      >
-        <dl className="divide-y divide-line rounded-lg border border-line bg-card px-6 md:px-8">
-          {priceList.map((row) => (
-            <div
-              key={row.name}
-              className="grid gap-2 py-6 md:grid-cols-[1fr_10rem_9rem] md:items-center md:gap-8"
-            >
-              <dt>
-                <span className="block font-bold">{row.name}</span>
-                <span className="mt-1 block text-sm text-sub">{row.note}</span>
-              </dt>
-              <dd className="text-sm text-sub">{row.period}</dd>
-              <dd className="text-xl font-bold tabular-nums md:text-right">
-                {row.price}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </Section>
-
-      <Section id="process" tone="gray" no="06" label="Process" title="進め方">
+      <Section id="process" no="05" label="Process" title="進め方">
         <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {workflow.map((item) => (
             <li
@@ -204,7 +212,8 @@ export function ServiceSections() {
 
       <Section
         id="why"
-        no="07"
+        tone="gray"
+        no="06"
         label="Why Me"
         title="個人に依頼して大丈夫？"
         lead="個人への依頼でご不安に思われやすい点について、どのように進めているかをまとめました。"
@@ -230,7 +239,7 @@ export function ServiceSections() {
         </MoreLinks>
       </Section>
 
-      <Section id="faq" tone="gray" no="08" label="FAQ" title="よくある質問">
+      <Section id="faq" no="07" label="FAQ" title="よくある質問">
         <div className="grid gap-3">
           {faqs.map((faq) => (
             <details
@@ -262,7 +271,13 @@ export function ServiceSections() {
         </div>
       </Section>
 
-      <Section id="skills" no="09" label="Skills" title="技術スタック">
+      <Section
+        id="skills"
+        tone="gray"
+        no="08"
+        label="Skills"
+        title="技術スタック"
+      >
         <dl className="divide-y divide-line rounded-lg border border-line bg-card px-6 md:px-8">
           {stack.map((row) => (
             <div

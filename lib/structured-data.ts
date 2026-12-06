@@ -4,7 +4,7 @@
  */
 import { site } from "./site";
 import { services, stack } from "./services";
-import { faqs, packages } from "./pricing";
+import { faqs, offers } from "./pricing";
 import type { Work } from "./works";
 import type { Guide } from "./guides";
 
@@ -75,9 +75,9 @@ export function homeGraph() {
       {
         "@type": "OfferCatalog",
         "@id": `${site.url}/#packages`,
-        name: "パッケージ",
-        url: `${site.url}/#packages`,
-        itemListElement: packages.map((item) => {
+        name: "メニューと料金の目安",
+        url: `${site.url}/#pricing`,
+        itemListElement: offers.map((item) => {
           const min = minPriceYen(item.price);
           return {
             "@type": "Offer",

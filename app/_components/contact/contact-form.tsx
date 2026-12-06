@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { trackLead } from "@/lib/analytics";
 import { sendInquiry } from "./actions";
-import { inquiryTypes, type ContactState } from "./schema";
+import { inquiryTypes, isInquiryType, type ContactState } from "./schema";
 import { SELECT_INQUIRY_EVENT } from "./package-cta";
 
 const initialState: ContactState = { status: "idle", attempt: 0 };
@@ -37,12 +37,15 @@ function Field({
   id,
   label,
   required,
+  hint,
   error,
   children,
 }: {
   id: string;
   label: string;
   required?: boolean;
+  /** 入力欄の下に出す短い説明 */
+  hint?: string;
   error?: string;
   children: React.ReactNode;
 }) {
@@ -55,6 +58,11 @@ function Field({
         </span>
       </label>
       {children}
+      {hint && (
+        <p id={`${id}-hint`} className="mt-2 text-xs leading-relaxed text-sub">
+          {hint}
+        </p>
+      )}
       {error && (
         <p id={`${id}-error`} className="mt-2 text-sm text-red-700">
           {error}
@@ -91,15 +99,23 @@ export function ContactForm() {
   useEffect(() => {
     const select = (event: Event) => {
       const detail = (event as CustomEvent<string>).detail;
-      if (inquiryTypes.includes(detail)) setType(detail);
+      if (isInquiryType(detail)) setType(detail);
     };
     window.addEventListener(SELECT_INQUIRY_EVENT, select);
     return () => window.removeEventListener(SELECT_INQUIRY_EVENT, select);
   }, []);
-  const invalid = (key: keyof typeof errors) =>
-    errors[key]
-      ? { "aria-invalid": true, "aria-describedby": `${key}-error` }
-      : {};
+  /** 説明（hint）とエラーを、読み上げでも入力欄と結びつける */
+  const hinted: ReadonlySet<string> = new Set(["email", "type", "message"]);
+  const invalid = (key: keyof typeof errors) => {
+    const ids = [
+      hinted.has(key) ? `${key}-hint` : "",
+      errors[key] ? `${key}-error` : "",
+    ].filter(Boolean);
+    return {
+      ...(errors[key] && { "aria-invalid": true }),
+      ...(ids.length > 0 && { "aria-describedby": ids.join(" ") }),
+    };
+  };
 
   if (state.status === "success") {
     return (
@@ -154,7 +170,13 @@ export function ContactForm() {
           />
         </Field>
       </div>
-      <Field id="email" label="メールアドレス" required error={errors.email}>
+      <Field
+        id="email"
+        label="メールアドレス"
+        required
+        hint="ご返信は、このメールアドレスにお送りします。"
+        error={errors.email}
+      >
         <input
           id="email"
           name="email"
@@ -167,19 +189,21 @@ export function ContactForm() {
           {...invalid("email")}
         />
       </Field>
-      <Field id="type" label="ご相談の種類" required error={errors.type}>
+      <Field
+        id="type"
+        label="ご相談の種類"
+        hint="近いものがあれば選んでください。選ばなくても送れます。"
+        error={errors.type}
+      >
         <select
           id="type"
           name="type"
-          required
           value={type}
           onChange={(event) => setType(event.target.value)}
           className={fieldClass}
           {...invalid("type")}
         >
-          <option value="" disabled>
-            選択してください
-          </option>
+          <option value="">選択しない</option>
           {inquiryTypes.map((option) => (
             <option key={option} value={option}>
               {option}
@@ -187,7 +211,13 @@ export function ContactForm() {
           ))}
         </select>
       </Field>
-      <Field id="message" label="ご相談内容" required error={errors.message}>
+      <Field
+        id="message"
+        label="ご相談内容"
+        required
+        hint="現在の状況や、やりたいこと・お困りごとを書いてください。ご予算や希望時期が決まっていれば、あわせてどうぞ。"
+        error={errors.message}
+      >
         <textarea
           id="message"
           name="message"
@@ -195,7 +225,7 @@ export function ContactForm() {
           rows={8}
           maxLength={5000}
           required
-          placeholder="現在の状況や、やりたいこと・お困りごとをご記入ください。ご予算や希望時期が決まっていれば、あわせてお書きください。"
+          placeholder="例：問い合わせフォームで、予約の希望日と写真も受け付けたい。今のホームページは WordPress です。"
           className={fieldClass}
           {...invalid("message")}
         />
