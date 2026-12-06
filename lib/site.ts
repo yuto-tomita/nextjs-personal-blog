@@ -4,9 +4,8 @@ export const site = {
   title: "冨田 優斗 / Yuto Tomita — 課題解決をサポートするエンジニア",
   description:
     "課題解決をサポートするエンジニア 冨田優斗のサイト。ユーザーの解決したい課題を解くためのサポートを行います。Web サイトの制作や業務ツールの実装、生成 AI を活用した業務の自動化までご相談いただけます。",
-  url: (
-    process.env.SITE_URL ?? "https://nextjs-personal-blog-five.vercel.app"
-  ).replace(/\/$/, ""),
+  /** canonical・OGP・sitemap・構造化データに使う本番 URL（SITE_URL で上書きできる） */
+  url: (process.env.SITE_URL || "https://devanect.com").replace(/\/$/, ""),
   sns: [
     { label: "GitHub", href: "https://github.com/yuto-tomita" },
     { label: "X (Twitter)", href: "https://twitter.com/qualidea04" },
