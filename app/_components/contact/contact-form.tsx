@@ -1,11 +1,34 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { trackLead } from "@/lib/analytics";
 import { sendInquiry } from "./actions";
 import { inquiryTypes, type ContactState } from "./schema";
 import { SELECT_INQUIRY_EVENT } from "./package-cta";
 
 const initialState: ContactState = { status: "idle", attempt: 0 };
+
+/** ボット対策の欄（website）が空のまま送られたか。サーバーと同じく改行をつぶして前後の空白を除いてから見る */
+export function isCleanSubmit(form: HTMLFormElement) {
+  const value = new FormData(form).get("website");
+  return !(typeof value === "string" && value.replace(/[\r\n]+/g, " ").trim());
+}
+
+/**
+ * 送信成功の計測（generate_lead）を送ってよいか。
+ * 画面から人が送った回（ボット対策の欄が空）で、その回の結果が成功のときだけ、1 回に限る。
+ */
+export function shouldTrackLead(
+  state: ContactState,
+  cleanAttempt: number | null,
+  trackedAttempt: number | null,
+) {
+  return (
+    state.status === "success" &&
+    cleanAttempt === state.attempt &&
+    trackedAttempt !== state.attempt
+  );
+}
 
 const fieldClass =
   "mt-2 w-full rounded-lg border border-line bg-paper px-4 py-3 text-base outline-none transition-colors focus:border-ink aria-[invalid=true]:border-red-700";
@@ -55,6 +78,16 @@ export function ContactForm() {
     ? { ...submittedErrors, type: undefined }
     : submittedErrors;
 
+  // 計測: この画面から人が送った回の番号と、計測済みの回の番号
+  const cleanAttempt = useRef<number | null>(null);
+  const trackedAttempt = useRef<number | null>(null);
+  useEffect(() => {
+    if (shouldTrackLead(state, cleanAttempt.current, trackedAttempt.current)) {
+      trackedAttempt.current = state.attempt;
+      trackLead();
+    }
+  }, [state]);
+
   useEffect(() => {
     const select = (event: Event) => {
       const detail = (event as CustomEvent<string>).detail;
@@ -87,6 +120,12 @@ export function ContactForm() {
     <form
       key={state.attempt}
       action={formAction}
+      onSubmit={(event) => {
+        // 送信の可否はサーバーが決める。ここでは計測してよい送信かを控えるだけ
+        cleanAttempt.current = isCleanSubmit(event.currentTarget)
+          ? state.attempt + 1
+          : null;
+      }}
       noValidate
       className="grid gap-6 rounded-lg border border-line bg-card p-6 md:p-10"
     >

@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { Inter, Noto_Sans_JP } from "next/font/google";
 import { Header } from "./_components/header";
 import { Footer } from "./_components/footer";
+import { Analytics } from "./_components/analytics/analytics";
+import { getAllGuides } from "@/lib/guides";
+import { getAllWorks } from "@/lib/works";
 import { site } from "@/lib/site";
 import { pageMetadata } from "@/lib/metadata";
 import { siteGraph, toJsonLd } from "@/lib/structured-data";
@@ -27,6 +30,17 @@ export const metadata: Metadata = {
   icons: { icon: "/favicon.ico" },
 };
 
+/** 計測で送ってよい既知のページのパス（これ以外の URL は固定値で送る） */
+function knownPaths() {
+  return [
+    "/",
+    "/guides",
+    "/privacy",
+    ...getAllGuides().map((guide) => `/guides/${guide.slug}`),
+    ...getAllWorks().map((work) => `/works/${work.slug}`),
+  ];
+}
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
@@ -48,6 +62,7 @@ export default function RootLayout({
           {children}
         </main>
         <Footer />
+        <Analytics knownPaths={knownPaths()} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: toJsonLd(siteGraph()) }}

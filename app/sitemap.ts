@@ -2,9 +2,14 @@ import type { MetadataRoute } from "next";
 import { getAllWorks } from "@/lib/works";
 import { getAllGuides } from "@/lib/guides";
 import { site } from "@/lib/site";
+import { isAnalyticsEnabled } from "@/lib/analytics";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = ["", "/guides"].map((path) => ({
+  const pages = [
+    "",
+    "/guides",
+    ...(isAnalyticsEnabled() ? ["/privacy"] : []),
+  ].map((path) => ({
     url: `${site.url}${path}`,
   }));
   const works = getAllWorks().map((work) => ({
