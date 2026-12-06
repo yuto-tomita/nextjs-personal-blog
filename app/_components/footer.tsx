@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { site } from "@/lib/site";
+import { isAnalyticsEnabled } from "@/lib/analytics";
+import { AnalyticsSettingsButton } from "./analytics/settings-button";
 
 export function Footer() {
   return (
@@ -58,9 +60,22 @@ export function Footer() {
           </div>
         </div>
 
-        <p className="mt-16 border-t border-line pt-8 text-xs text-sub">
-          © {new Date().getFullYear()} {site.name}
-        </p>
+        <div className="mt-16 flex flex-col gap-4 border-t border-line pt-8 text-xs text-sub md:flex-row md:items-center md:justify-between">
+          <p>
+            © {new Date().getFullYear()} {site.name}
+          </p>
+          {isAnalyticsEnabled() && (
+            <p className="flex flex-wrap gap-x-6 gap-y-2">
+              <Link
+                href="/privacy"
+                className="underline underline-offset-4 hover:text-sub"
+              >
+                アクセス解析について
+              </Link>
+              <AnalyticsSettingsButton />
+            </p>
+          )}
+        </div>
       </div>
     </footer>
   );
