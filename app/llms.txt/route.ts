@@ -1,5 +1,5 @@
 import { site } from "@/lib/site";
-import { assurances, services, workflow } from "@/lib/services";
+import { assurances, homepage, services, workflow } from "@/lib/services";
 import { faqs, packages, priceList } from "@/lib/pricing";
 import { getWorksByCareer } from "@/lib/works";
 
@@ -29,6 +29,16 @@ export function GET() {
     ...services.map(
       (item) => `- [${item.titleJa}](${url("#service")}): ${item.summary}`,
     ),
+    "",
+    `### [${homepage.title}](${url("#homepage")})`,
+    "",
+    homepage.lead,
+    "",
+    ...homepage.examples.map(
+      (item) => `- 依頼例（架空）・${item.label}: ${item.body}`,
+    ),
+    ...homepage.includes.map((item) => `- 対応する内容: ${item}`),
+    "- 金額: ページ数や内容をお伺いしたうえでお見積り（料金の目安の「Web サイト制作」を参照）",
     "",
     "## パッケージ",
     "",
