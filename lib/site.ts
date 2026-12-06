@@ -13,12 +13,12 @@ export const site = {
     { label: "Qiita", href: "https://qiita.com/tommy0218" },
   ],
   jobTitle: "Software Engineer",
-  /** 経歴。現職のみ社名を伏せて「ヘルスケアテックカンパニー」と書く */
+  /** 経歴。現職のみ社名を伏せて「都内のヘルスケアテックカンパニー」と書く */
   career: [
     {
       period: "2025.11 — 現在",
       role: "プロダクトエンジニア",
-      org: "ヘルスケアテックカンパニー",
+      org: "都内のヘルスケアテックカンパニー",
     },
     {
       period: "2023.04 — 2025.10",

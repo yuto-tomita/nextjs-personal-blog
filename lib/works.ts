@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
+import { site } from "./site";
 
 const WORKS_DIR = path.join(process.cwd(), "_posts", "resume");
 
@@ -8,6 +9,8 @@ export type Work = {
   /** ファイル名（拡張子なし）がそのまま URL になる */
   slug: string;
   title: string;
+  /** 所属（site.career の org のどれか）。経歴ごとにまとめて表示する */
+  org: string;
   tags: string[];
   /** 表示用の期間（例: 2020.04 — 2021.04） */
   period: string;
@@ -37,6 +40,12 @@ function parseWork(file: string): Work {
 
   const title = typeof data.title === "string" ? data.title.trim() : "";
   if (!title) throw new Error(`${file}: title がありません`);
+  const orgs: readonly string[] = site.career.map((item) => item.org);
+  if (typeof data.org !== "string" || !orgs.includes(data.org)) {
+    throw new Error(
+      `${file}: org は lib/site.ts の career にある所属（${orgs.join(" / ")}）のどれかを指定してください`,
+    );
+  }
   if (typeof data.order !== "number") {
     throw new Error(`${file}: order（数値）がありません`);
   }
@@ -59,6 +68,7 @@ function parseWork(file: string): Work {
   return {
     slug,
     title,
+    org: data.org,
     tags: Array.isArray(data.tag) ? data.tag.map(String) : [],
     period,
     order: data.order,
@@ -77,4 +87,15 @@ export function getAllWorks(): Work[] {
 
 export function getWork(slug: string): Work | undefined {
   return getAllWorks().find((work) => work.slug === slug);
+}
+
+/** 経歴（site.career の順）ごとに実績をまとめる。実績のない経歴は含めない */
+export function getWorksByCareer() {
+  const works = getAllWorks();
+  return site.career
+    .map((career) => ({
+      career,
+      works: works.filter((work) => work.org === career.org),
+    }))
+    .filter((group) => group.works.length > 0);
 }

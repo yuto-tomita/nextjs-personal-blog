@@ -4,11 +4,11 @@ import { WorkList } from "./_components/work-list";
 import { ButtonLink, MoreLinks } from "./_components/more-link";
 import { ServiceSections } from "./_components/service-sections";
 import { ContactForm } from "./_components/contact/contact-form";
-import { getAllWorks } from "@/lib/works";
+import { getWorksByCareer } from "@/lib/works";
 import { site } from "@/lib/site";
 
 export default function Home() {
-  const works = getAllWorks();
+  const worksByCareer = getWorksByCareer();
 
   return (
     <>
@@ -73,7 +73,8 @@ export default function Home() {
                 を中心としたフロントエンド開発を得意とし、バックエンド開発、データベース設計、技術選定、開発環境の構築、チームリードなど、プロダクト開発に必要な領域を幅広く担当してきました。
               </p>
               <p>
-                現在はヘルスケアテックカンパニーでプロダクト開発と、生成 AI
+                現在は都内のヘルスケアテックカンパニーでプロダクト開発と、生成
+                AI
                 を活用した業務改善に取り組んでいます。機能を実装するだけでなく、事業や現場の課題を理解し、課題の特定から解決策の設計・実装・運用まで一貫して取り組むことを大切にしています。
               </p>
               <p>
@@ -104,9 +105,29 @@ export default function Home() {
         no="02"
         label="Works"
         title="実績"
-        lead="これまでに携わってきたプロジェクトです。担当範囲や工夫した点は、各プロジェクトの詳細をご覧ください。"
+        lead="これまでに携わってきたプロジェクトを、経歴ごとにまとめています。担当範囲や工夫した点は、各プロジェクトの詳細をご覧ください。"
       >
-        <WorkList works={works} />
+        <div className="grid gap-12 md:gap-16">
+          {worksByCareer.map(({ career, works }, index) => (
+            <section
+              key={career.org}
+              aria-labelledby={`career-${index}`}
+              className="grid gap-6 border-t border-line pt-8 md:grid-cols-[16rem_1fr] md:gap-12 md:pt-10"
+            >
+              <header>
+                <p className="text-sm text-sub tabular-nums">{career.period}</p>
+                <h3
+                  id={`career-${index}`}
+                  className="mt-2 text-lg leading-snug font-bold md:text-xl"
+                >
+                  {career.org}
+                </h3>
+                <p className="mt-2 text-sm text-sub">{career.role}</p>
+              </header>
+              <WorkList works={works} />
+            </section>
+          ))}
+        </div>
       </Section>
 
       {/* Service / Packages / Pricing / Process / Why / FAQ / Skills */}
