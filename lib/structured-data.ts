@@ -29,7 +29,7 @@ function person() {
     name: site.nameJa,
     alternateName: site.name,
     url: site.url,
-    image: `${site.url}/profile.jpg`,
+    // 顔写真は検索結果に出さない方針のため、人物の画像（image）は載せない
     jobTitle: site.jobTitle,
     description: site.description,
     knowsAbout: stack.flatMap((group) =>
