@@ -127,20 +127,41 @@ export function setConsent(value: Consent) {
 let sendBlocked = false;
 let guardInstalled = false;
 
-function isOwnHit(url: string | URL | undefined | null) {
+/** 送信先 URL の tid（無ければ null） */
+function urlTid(url: URL) {
+  return url.searchParams.get("tid");
+}
+
+/** 本文から同期的に読める tid（文字列・URLSearchParams のとき。複数行のまとめ送信にも対応） */
+function bodyTid(body: unknown) {
+  if (body instanceof URLSearchParams) return body.get("tid");
+  if (typeof body === "string") {
+    return /(?:^|[&\n])tid=([^&\n]*)/.exec(body)?.[1] ?? null;
+  }
+  return null;
+}
+
+/**
+ * このサイトの測定 ID の送信か。URL または本文の tid が一致するもの、
+ * または tid が URL に無い GA の送信先（/g/collect。本文が Blob などで中身を確かめられない場合を含む）。
+ */
+function isOwnHit(url: string | URL | undefined | null, body?: unknown) {
   const id = measurementId();
   if (!id || url == null) return false;
+  let parsed: URL;
   try {
-    return (
-      new URL(String(url), window.location.href).searchParams.get("tid") === id
-    );
+    parsed = new URL(String(url), window.location.href);
   } catch {
     return false;
   }
+  const tid = urlTid(parsed);
+  if (tid !== null) return tid === id;
+  if (bodyTid(body) === id) return true;
+  return parsed.pathname.endsWith("/g/collect");
 }
 
-function blocked(url: string | URL | undefined | null) {
-  return sendBlocked && isOwnHit(url);
+function blocked(url: string | URL | undefined | null, body?: unknown) {
+  return sendBlocked && isOwnHit(url, body);
 }
 
 /** タグを読み込む前に 1 回だけ入れる（タグが送信関数を取り込む前に差し替えておくため） */
@@ -151,14 +172,14 @@ function installSendGuard() {
   const beacon = navigator.sendBeacon?.bind(navigator);
   if (beacon) {
     navigator.sendBeacon = (url, data) =>
-      blocked(url) ? true : beacon(url, data);
+      blocked(url, data) ? true : beacon(url, data);
   }
 
   const originalFetch = window.fetch.bind(window);
   window.fetch = (input, init) => {
     const url =
       typeof input === "string" || input instanceof URL ? input : input.url;
-    return blocked(url)
+    return blocked(url, init?.body)
       ? Promise.resolve(new Response(null, { status: 204 }))
       : originalFetch(input, init);
   };
@@ -175,7 +196,7 @@ function installSendGuard() {
     this: XMLHttpRequest,
     body?: Document | XMLHttpRequestBodyInit | null,
   ) {
-    if (blocked(urls.get(this))) return;
+    if (blocked(urls.get(this), body)) return;
     return sendXhr.call(this, body);
   };
 

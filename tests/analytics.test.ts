@@ -531,6 +531,36 @@ describe("撤回後の送信ガード（gtag.js がためていたイベント�
     expect(net.xhrSend).toHaveBeenCalledTimes(2);
   });
 
+  it("tid が本文にだけある送信（文字列・URLSearchParams・複数行）も、撤回後は捨てる", () => {
+    setConsent("granted");
+    setConsent("denied");
+    const endpoint = "https://region1.google-analytics.com/g/collect";
+    const body = `v=2&tid=${ID}&en=page_view`;
+    navigator.sendBeacon(endpoint, body);
+    void fetch(endpoint, { method: "POST", body: new URLSearchParams(body) });
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "https://example.net/relay");
+    xhr.send(`en=scroll\n${body}`);
+    expectNoNetwork();
+  });
+
+  it("本文の中身を確かめられない GA の送信先（/g/collect、tid が URL に無い）も、撤回後は捨てる", () => {
+    setConsent("granted");
+    setConsent("denied");
+    navigator.sendBeacon(
+      "https://www.google.com/g/collect",
+      new Blob(["v=2"], { type: "text/plain" }),
+    );
+    expectNoNetwork();
+  });
+
+  it("撤回中でも、本文の tid が別の ID の送信は通す", () => {
+    setConsent("granted");
+    setConsent("denied");
+    navigator.sendBeacon("https://example.net/relay", "tid=G-OTHER999&en=x");
+    expect(net.beacon).toHaveBeenCalledTimes(1);
+  });
+
   it("別のタブで撤回されたときも捨てる", () => {
     const unsubscribe = subscribeConsent(() => {});
     setConsent("granted");
