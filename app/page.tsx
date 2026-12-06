@@ -20,12 +20,12 @@ export default function Home() {
             {site.nameJa} / {site.name} — {site.jobTitle}
           </p>
           <h1 className="mt-6 text-[clamp(1.75rem,6vw,4.25rem)] leading-[1.3] font-bold tracking-[0.02em]">
-            ホームページ制作から、
+            今の仕事の流れに合わせて、
             <br className="hidden sm:block" />
-            予約・見積もりの受付まで。
+            必要な仕組みを作ります。
           </h1>
           <p className="mt-8 max-w-[46rem] text-base leading-[1.9] md:mt-10 md:text-lg">
-            不動産・設備・修理などの会社向けに、希望日や写真が最初からそろって届く仕組みを作ります。既存サイトへの追加や、ホームページの新規制作もご相談ください。
+            ホームページの新規制作や改修、手作業の自動化まで。何を作るか決まっていなくても、今困っていることからご相談いただけます。
           </p>
           <MoreLinks>
             <ButtonLink href="#contact" variant="solid">
