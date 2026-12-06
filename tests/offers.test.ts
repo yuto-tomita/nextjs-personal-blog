@@ -57,3 +57,44 @@ describe("メニューと料金の目安（元データ 1 か所）", () => {
     expect(intake.price).not.toMatch(/¥|円/);
   });
 });
+
+describe("/llms.txt と構造化データも同じデータから作る", () => {
+  it("/llms.txt に 6 メニューの名前・価格・料金へのリンクが入る", async () => {
+    const { GET } = await import("@/app/llms.txt/route");
+    const text = await GET().text();
+    for (const item of offers) {
+      expect(text).toContain(`[${item.name}](`);
+      expect(text).toContain(`): ${item.price}（`);
+    }
+    expect(text).toMatch(/#pricing\)/);
+    expect(text).toContain("受付の仕組み作り");
+    expect(text).not.toContain("## パッケージ");
+  });
+
+  it("構造化データの OfferCatalog は 6 件で、最低価格が料金表と一致する", async () => {
+    const { homeGraph } = await import("@/lib/structured-data");
+    const catalog = homeGraph()["@graph"].find(
+      (node) => node["@type"] === "OfferCatalog",
+    ) as {
+      url: string;
+      itemListElement: {
+        name: string;
+        priceSpecification?: { minPrice: number };
+      }[];
+    };
+    expect(catalog.url).toMatch(/#pricing$/);
+    expect(
+      catalog.itemListElement.map((o) => [
+        o.name,
+        o.priceSpecification?.minPrice,
+      ]),
+    ).toEqual([
+      ["Web サイト制作", 60000],
+      ["LP 制作・更新", 150000],
+      ["既存 Web システムの機能追加・改修", 40000],
+      ["AI 業務自動化の試験導入（PoC）", 200000],
+      ["スポット修正・調査", 10000],
+      ["技術顧問", 50000],
+    ]);
+  });
+});
