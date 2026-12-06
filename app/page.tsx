@@ -6,6 +6,7 @@ import { ServiceSections } from "./_components/service-sections";
 import { ContactForm } from "./_components/contact/contact-form";
 import { getWorksByCareer } from "@/lib/works";
 import { site } from "@/lib/site";
+import { homeGraph, toJsonLd } from "@/lib/structured-data";
 
 export default function Home() {
   const worksByCareer = getWorksByCareer();
@@ -146,6 +147,10 @@ export default function Home() {
           <ContactForm />
         </div>
       </Section>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: toJsonLd(homeGraph()) }}
+      />
     </>
   );
 }
