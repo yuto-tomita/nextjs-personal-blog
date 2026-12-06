@@ -1,9 +1,7 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { ImageResponse } from "next/og";
 import { site } from "@/lib/site";
 
-/** SNS でシェアされたときのカード画像（ビルド時に 1 回だけ生成する） */
+/** SNS でシェアされたときのカード画像（ビルド時に 1 回だけ生成する）。本人の顔写真は載せない */
 export const alt = site.title;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -34,11 +32,9 @@ async function loadJapaneseFont(text: string) {
 }
 
 export default async function OpengraphImage() {
-  const [font, photo] = await Promise.all([
-    loadJapaneseFont(HEADLINE + LEAD + FOOTER + site.name.toUpperCase()),
-    readFile(path.join(process.cwd(), "public", "profile.jpg")),
-  ]);
-  const photoSrc = `data:image/jpeg;base64,${photo.toString("base64")}`;
+  const font = await loadJapaneseFont(
+    HEADLINE + LEAD + FOOTER + site.name.toUpperCase(),
+  );
 
   return new ImageResponse(
     <div
@@ -47,14 +43,13 @@ export default async function OpengraphImage() {
         height: "100%",
         display: "flex",
         alignItems: "center",
-        justifyContent: "space-between",
         padding: "72px 80px",
         background: "#ffffff",
         color: "#1d1917",
         fontFamily: font ? "Noto Sans JP" : "sans-serif",
       }}
     >
-      <div style={{ display: "flex", flexDirection: "column", width: 700 }}>
+      <div style={{ display: "flex", flexDirection: "column", width: 1040 }}>
         <div
           style={{
             fontSize: 24,
@@ -99,13 +94,6 @@ export default async function OpengraphImage() {
           {font ? FOOTER : site.name}
         </div>
       </div>
-      <img
-        src={photoSrc}
-        alt=""
-        width={320}
-        height={320}
-        style={{ borderRadius: 9999, objectFit: "cover" }}
-      />
     </div>,
     {
       ...size,

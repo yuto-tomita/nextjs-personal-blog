@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: site.title, template: `%s | ${site.name}` },
   ...pageMetadata({ description: site.description, path: "/" }),
-  icons: { icon: "/favicon.ico" },
+  // favicon は設定しない（ご本人の希望。app/ にもアイコン画像を置かない）
 };
 
 /** 計測で送ってよい既知のページのパス（これ以外の URL は固定値で送る） */

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import { Section } from "./_components/section";
 import { WorkList } from "./_components/work-list";
@@ -7,6 +8,14 @@ import { ContactForm } from "./_components/contact/contact-form";
 import { getWorksByCareer } from "@/lib/works";
 import { site } from "@/lib/site";
 import { homeGraph, toJsonLd } from "@/lib/structured-data";
+
+/**
+ * トップだけ、検索結果に画像のサムネイルを出さない（プロフィールの顔写真を検索結果に出さないため）。
+ * ページ自体は従来どおり index / follow。ほかのページには引き継がない。
+ */
+export const metadata: Metadata = {
+  robots: { index: true, follow: true, "max-image-preview": "none" },
+};
 
 export default function Home() {
   const worksByCareer = getWorksByCareer();
@@ -58,6 +67,8 @@ export default function Home() {
               sizes="(min-width: 768px) 30vw, 100vw"
               className="object-cover"
               priority
+              // 最適化版（/_next/image）ではなく /profile.jpg をそのまま使い、検索に出さないヘッダーを確実に付ける
+              unoptimized
             />
           </div>
           <div className="md:col-span-8">

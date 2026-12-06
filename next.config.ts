@@ -8,7 +8,23 @@ const renamedWorks = [
   ["2022-06~now", "relocation-system-replace"],
 ] as const;
 
+/** 本人の顔写真。サイト内では表示するが、検索エンジンの画像検索・サムネイルには出さない */
+const facePhotos = ["profile.jpg", "MyProfileImage.jpg"] as const;
+
 const nextConfig: NextConfig = {
+  async headers() {
+    const noindex = [{ key: "X-Robots-Tag", value: "noindex" }];
+    return [
+      // 画像ファイルそのもの
+      ...facePhotos.map((file) => ({ source: `/${file}`, headers: noindex })),
+      // 以前の最適化版の URL（/_next/image?url=/profile.jpg&w=...）にも付ける
+      ...facePhotos.map((file) => ({
+        source: "/_next/image",
+        has: [{ type: "query" as const, key: "url", value: `/${file}` }],
+        headers: noindex,
+      })),
+    ];
+  },
   async redirects() {
     return [
       // 本番だけ: Vercel の既定ドメイン（*.vercel.app）は独自ドメインへ寄せ、同じ内容が 2 か所で公開されるのを防ぐ。
