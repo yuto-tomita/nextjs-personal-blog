@@ -7,6 +7,7 @@ import {
   isAnalyticsEnabled,
   readConsent,
   setConsent,
+  setKnownPaths,
   startAnalytics,
   subscribeConsent,
   trackPageView,
@@ -51,6 +52,7 @@ function AnalyticsInner({ knownPaths }: { knownPaths: string[] }) {
 
   // 同意済みのときだけタグを読み込み、ページの表示を記録する（パスが変わったときだけ）
   useEffect(() => {
+    setKnownPaths(known);
     if (consent !== "granted") return;
     startAnalytics();
     trackPageView(pathname, known);

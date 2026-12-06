@@ -40,8 +40,20 @@ export function isAnalyticsEnabled() {
 // ---- 同意の保存（このブラウザの localStorage にだけ残す） ----
 
 const listeners = new Set<() => void>();
+/**
+ * このページで選んだ値。localStorage に保存できなかったときも、このページではこちらを優先する
+ * （特に「同意しない」は、保存に失敗しても必ず止める側に倒す）。
+ */
+let pageConsent: Consent | null = null;
+/** 計測で送ってよい既知のパス（画面側から渡す。未設定なら全パスを固定値で送る） */
+let knownPaths: ReadonlySet<string> = new Set();
 
-export function readConsent(): Consent | null {
+/** ページの再読み込み（テストで差し替えられるようにまとめておく） */
+export const browser = {
+  reload: () => window.location.reload(),
+};
+
+function readStored(): Consent | null {
   try {
     const value = window.localStorage.getItem(STORAGE_KEY);
     return value === "granted" || value === "denied" ? value : null;
@@ -50,22 +62,135 @@ export function readConsent(): Consent | null {
   }
 }
 
+export function readConsent(): Consent | null {
+  return pageConsent ?? readStored();
+}
+
+function notify() {
+  listeners.forEach((listener) => listener());
+}
+
+/**
+ * 別のタブで同意を変えたとき（storage イベント）に、このタブも合わせる。
+ * 同意以外になったら、ただちに送信を止め、タグを読み込まない状態へ再読み込みで戻す。
+ */
+function onStorage(event: StorageEvent) {
+  if (event.key !== STORAGE_KEY && event.key !== null) return;
+  pageConsent = null;
+  if (readStored() !== "granted") stopAnalytics({ reload: true });
+  notify();
+}
+
 export function subscribeConsent(listener: () => void) {
+  if (listeners.size === 0) window.addEventListener("storage", onStorage);
   listeners.add(listener);
-  return () => listeners.delete(listener);
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0) window.removeEventListener("storage", onStorage);
+  };
+}
+
+export function setKnownPaths(paths: ReadonlySet<string>) {
+  knownPaths = paths;
 }
 
 /** 同意する / しないを保存し、その場で計測を開始・停止する */
 export function setConsent(value: Consent) {
-  if (!isAnalyticsEnabled()) return;
+  const id = measurementId();
+  if (!id) return;
+  // 撤回は保存より先に送信を止める
+  if (value === "denied") {
+    sendBlocked = true;
+    gaWindow()[`ga-disable-${id}`] = true;
+  }
+  pageConsent = value;
+  let persisted = false;
   try {
     window.localStorage.setItem(STORAGE_KEY, value);
+    persisted = readStored() === value;
   } catch {
     // 保存できなくても、このページを開いている間は選択どおりに動かす
   }
   if (value === "granted") startAnalytics();
-  else stopAnalytics();
-  listeners.forEach((listener) => listener());
+  // 保存できたときだけ再読み込みする（保存できていないと、再読み込みで以前の同意に戻ってしまうため）
+  else stopAnalytics({ reload: persisted });
+  notify();
+}
+
+// ---- 撤回後に送らせないための送信ガード ----
+
+/**
+ * 撤回したあとは true。gtag.js が撤回前にためていたイベントを、撤回後（再読み込み時など）に
+ * まとめて送ろうとしても、このサイトの測定 ID（tid）付きのリクエストだけを捨てる。
+ * それ以外のリクエスト（Next.js 自身の通信など）は、そのまま通す。
+ */
+let sendBlocked = false;
+let guardInstalled = false;
+
+function isOwnHit(url: string | URL | undefined | null) {
+  const id = measurementId();
+  if (!id || url == null) return false;
+  try {
+    return (
+      new URL(String(url), window.location.href).searchParams.get("tid") === id
+    );
+  } catch {
+    return false;
+  }
+}
+
+function blocked(url: string | URL | undefined | null) {
+  return sendBlocked && isOwnHit(url);
+}
+
+/** タグを読み込む前に 1 回だけ入れる（タグが送信関数を取り込む前に差し替えておくため） */
+function installSendGuard() {
+  if (guardInstalled) return;
+  guardInstalled = true;
+
+  const beacon = navigator.sendBeacon?.bind(navigator);
+  if (beacon) {
+    navigator.sendBeacon = (url, data) =>
+      blocked(url) ? true : beacon(url, data);
+  }
+
+  const originalFetch = window.fetch.bind(window);
+  window.fetch = (input, init) => {
+    const url =
+      typeof input === "string" || input instanceof URL ? input : input.url;
+    return blocked(url)
+      ? Promise.resolve(new Response(null, { status: 204 }))
+      : originalFetch(input, init);
+  };
+
+  const xhr = XMLHttpRequest.prototype;
+  const open = xhr.open;
+  const sendXhr = xhr.send;
+  const urls = new WeakMap<XMLHttpRequest, string | URL>();
+  xhr.open = function (this: XMLHttpRequest, ...args: unknown[]) {
+    urls.set(this, args[1] as string | URL);
+    return (open as (...a: unknown[]) => void).apply(this, args);
+  } as typeof xhr.open;
+  xhr.send = function (
+    this: XMLHttpRequest,
+    body?: Document | XMLHttpRequestBodyInit | null,
+  ) {
+    if (blocked(urls.get(this))) return;
+    return sendXhr.call(this, body);
+  };
+
+  const src = Object.getOwnPropertyDescriptor(
+    HTMLImageElement.prototype,
+    "src",
+  );
+  if (src?.set && src.get) {
+    Object.defineProperty(HTMLImageElement.prototype, "src", {
+      ...src,
+      set(this: HTMLImageElement, value: string) {
+        if (!blocked(value)) src.set!.call(this, value);
+      },
+    });
+  }
 }
 
 // ---- タグの読み込みと停止 ----
@@ -84,6 +209,8 @@ export function startAnalytics() {
   const id = measurementId();
   if (!id || readConsent() !== "granted") return;
   const w = gaWindow();
+  installSendGuard();
+  sendBlocked = false;
   w[`ga-disable-${id}`] = false;
 
   if (!w.gtag) {
@@ -103,8 +230,15 @@ export function startAnalytics() {
   // 広告向けの 3 項目は常に拒否のまま、解析だけを許可する
   w.gtag("consent", "update", { analytics_storage: "granted" });
   if (!started) {
+    // 最初の config より前に、安全な URL・参照元を設定しておく（タグが実際の URL を使わないように）
+    const safe = {
+      page_location: `${window.location.origin}${safePath(window.location.pathname, knownPaths)}`,
+      page_referrer: safeReferrer(knownPaths),
+    };
+    w.gtag("set", safe);
     w.gtag("js", new Date());
     w.gtag("config", id, {
+      ...safe,
       send_page_view: false,
       allow_google_signals: false,
       allow_ad_personalization_signals: false,
@@ -120,21 +254,19 @@ export function startAnalytics() {
   }
 }
 
-/** 拒否・撤回: 以後の送信を止め、このサイトの解析 Cookie を消す */
-export function stopAnalytics() {
+/**
+ * 拒否・撤回: まず ga-disable で以後の送信を止め、このサイトの解析 Cookie を消す。
+ * Google への consent の更新も送らない。タグを読み込み済みで reload が true なら、読み込まない状態へ再読み込みする。
+ */
+export function stopAnalytics({ reload = false }: { reload?: boolean } = {}) {
   const id = measurementId();
   if (!id) return;
-  const w = gaWindow();
-  w[`ga-disable-${id}`] = true;
-  w.gtag?.("consent", "update", {
-    ad_storage: "denied",
-    ad_user_data: "denied",
-    ad_personalization: "denied",
-    analytics_storage: "denied",
-  });
+  sendBlocked = true;
+  gaWindow()[`ga-disable-${id}`] = true;
   lastPath = null;
   lastReferrer = "";
   deleteAnalyticsCookies();
+  if (reload && document.getElementById(SCRIPT_ID)) browser.reload();
 }
 
 /** Google アナリティクスの Cookie（_ga, _ga_<ID>, _gid, _gat*）を、このホストと親ドメインから消す */
@@ -176,13 +308,13 @@ export function safePath(pathname: string, knownPaths: ReadonlySet<string>) {
 }
 
 /** 参照元: 自サイトなら既知のパス、外部ならドメイン（origin）だけ。パスやパラメータは送らない */
-function safeReferrer(knownPaths: ReadonlySet<string>) {
+function safeReferrer(paths: ReadonlySet<string>) {
   const origin = window.location.origin;
   if (lastPath) return `${origin}${lastPath}`;
   try {
     const url = new URL(document.referrer);
     if (url.origin === origin) {
-      return `${origin}${safePath(url.pathname, knownPaths)}`;
+      return `${origin}${safePath(url.pathname, paths)}`;
     }
     return url.protocol === "http:" || url.protocol === "https:"
       ? `${url.origin}/`
@@ -195,15 +327,15 @@ function safeReferrer(knownPaths: ReadonlySet<string>) {
 /** ページの表示を 1 回記録する。同じパスが続いたとき（再描画・ハッシュだけの移動）は記録しない */
 export function trackPageView(
   pathname: string,
-  knownPaths: ReadonlySet<string>,
+  paths: ReadonlySet<string> = knownPaths,
 ) {
   if (!active()) return;
-  const path = safePath(pathname, knownPaths);
+  const path = safePath(pathname, paths);
   if (path === lastPath) return;
   const params = {
     send_to: measurementId(),
     page_location: `${window.location.origin}${path}`,
-    page_referrer: safeReferrer(knownPaths),
+    page_referrer: safeReferrer(paths),
   };
   // イベントごとに安全な値を渡し、後続のイベントにも同じ値を使わせる
   gaWindow().gtag!("set", {
@@ -229,6 +361,10 @@ export function trackLead() {
 /** テスト用: モジュール内の状態を初期化する */
 export function resetAnalyticsForTest() {
   started = false;
+  sendBlocked = false;
+  guardInstalled = false;
+  pageConsent = null;
+  knownPaths = new Set();
   lastPath = null;
   lastReferrer = "";
 }

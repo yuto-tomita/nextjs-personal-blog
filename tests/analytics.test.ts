@@ -1,12 +1,15 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  browser,
   deleteAnalyticsCookies,
   isAnalyticsEnabled,
   measurementId,
   readConsent,
   resetAnalyticsForTest,
   setConsent,
+  setKnownPaths,
+  subscribeConsent,
   startAnalytics,
   trackLead,
   trackPageView,
@@ -33,6 +36,34 @@ function googleScripts() {
     script.src.includes("googletagmanager.com"),
   );
 }
+/** 書き込みに失敗する localStorage に差し替える（読み出しは今の値を返す） */
+function breakStorageWrites(message: string) {
+  const real = window.localStorage;
+  const broken = {
+    getItem: (key: string) => real.getItem(key),
+    setItem: () => {
+      throw new Error(message);
+    },
+    removeItem: (key: string) => real.removeItem(key),
+    clear: () => real.clear(),
+    key: (index: number) => real.key(index),
+    get length() {
+      return real.length;
+    },
+  };
+  vi.stubGlobal("localStorage", broken);
+  Object.defineProperty(window, "localStorage", {
+    value: broken,
+    configurable: true,
+  });
+  return () =>
+    Object.defineProperty(window, "localStorage", {
+      value: real,
+      configurable: true,
+    });
+}
+let restoreStorage: (() => void) | null = null;
+
 function setReferrer(value: string) {
   Object.defineProperty(document, "referrer", {
     value,
@@ -40,8 +71,22 @@ function setReferrer(value: string) {
   });
 }
 
+const net = {
+  fetch: vi.fn(),
+  beacon: vi.fn(),
+  xhrSend: vi.fn(),
+};
+const originalXhrSend = XMLHttpRequest.prototype.send;
+const originalXhrOpen = XMLHttpRequest.prototype.open;
+const originalImageSrc = Object.getOwnPropertyDescriptor(
+  HTMLImageElement.prototype,
+  "src",
+)!;
+
 beforeEach(() => {
   resetAnalyticsForTest();
+  XMLHttpRequest.prototype.open = originalXhrOpen;
+  Object.defineProperty(HTMLImageElement.prototype, "src", originalImageSrc);
   localStorage.clear();
   document.head.innerHTML = "";
   document.cookie
@@ -55,19 +100,29 @@ beforeEach(() => {
   history.replaceState(null, "", "/");
   setReferrer("");
   vi.stubEnv("NEXT_PUBLIC_GA_MEASUREMENT_ID", ID);
-  // 外部への通信が起きたら分かるようにする
-  vi.stubGlobal("fetch", vi.fn());
-  vi.stubGlobal("navigator", { ...navigator, sendBeacon: vi.fn() });
+  // 外部への通信が起きたら分かるようにする（送信ガードはこの差し替え後の関数を包む）
+  net.fetch = vi.fn(async () => new Response(null, { status: 204 }));
+  net.beacon = vi.fn(() => true);
+  net.xhrSend = vi.fn();
+  vi.stubGlobal("fetch", net.fetch);
+  vi.stubGlobal("navigator", { ...navigator, sendBeacon: net.beacon });
+  XMLHttpRequest.prototype.send = net.xhrSend;
+  vi.spyOn(browser, "reload").mockImplementation(() => {});
 });
 
 afterEach(() => {
+  XMLHttpRequest.prototype.send = originalXhrSend;
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  restoreStorage?.();
+  restoreStorage = null;
 });
 
 function expectNoNetwork() {
-  expect(fetch).not.toHaveBeenCalled();
-  expect(navigator.sendBeacon).not.toHaveBeenCalled();
+  expect(net.fetch).not.toHaveBeenCalled();
+  expect(net.beacon).not.toHaveBeenCalled();
+  expect(net.xhrSend).not.toHaveBeenCalled();
 }
 
 describe("測定 ID", () => {
@@ -151,6 +206,8 @@ describe("同意する", () => {
         "config",
         ID,
         {
+          page_location: `https://devanect.com${UNKNOWN_PATH}`,
+          page_referrer: "",
           send_page_view: false,
           allow_google_signals: false,
           allow_ad_personalization_signals: false,
@@ -267,18 +324,50 @@ describe("撤回（同意しないに変える）", () => {
 
     expect(events()).toHaveLength(before);
     expect(w()[`ga-disable-${ID}`]).toBe(true);
-    expect(commands()).toContainEqual([
-      "consent",
-      "update",
-      {
-        ad_storage: "denied",
-        ad_user_data: "denied",
-        ad_personalization: "denied",
-        analytics_storage: "denied",
-      },
-    ]);
+    // 撤回そのものでも Google への命令（consent の更新など）を積まない
+    expect(
+      commands().filter(
+        (args) => args[0] === "consent" && args[1] === "update",
+      ),
+    ).toEqual([["consent", "update", { analytics_storage: "granted" }]]);
     expect(document.cookie).not.toMatch(/_ga|_gid/);
     expect(document.cookie).toContain("keep=1");
+  });
+
+  it("保存できたら、タグを読み込まない状態へ再読み込みする", () => {
+    setConsent("granted");
+    const pushes = w().dataLayer!.length;
+    setConsent("denied");
+    expect(browser.reload).toHaveBeenCalledTimes(1);
+    expect(w().dataLayer!.length).toBe(pushes);
+  });
+
+  it("タグを読み込む前の「同意しない」では再読み込みしない", () => {
+    setConsent("denied");
+    expect(browser.reload).not.toHaveBeenCalled();
+  });
+
+  it("保存に失敗しても、このページでは撤回どおりに止める（再読み込みはしない）", () => {
+    setConsent("granted");
+    trackPageView("/", KNOWN);
+    restoreStorage = breakStorageWrites("QuotaExceededError");
+    setConsent("denied");
+    expect(localStorage.getItem("analytics-consent")).toBe("granted");
+    expect(readConsent()).toBe("denied");
+    expect(w()[`ga-disable-${ID}`]).toBe(true);
+    expect(browser.reload).not.toHaveBeenCalled();
+    const before = events().length;
+    trackPageView("/guides", KNOWN);
+    trackLead();
+    expect(events()).toHaveLength(before);
+  });
+
+  it("保存に失敗しても、このページでは同意どおりに計測する", () => {
+    restoreStorage = breakStorageWrites("SecurityError");
+    setConsent("granted");
+    trackPageView("/", KNOWN);
+    expect(readConsent()).toBe("granted");
+    expect(events("page_view")).toHaveLength(1);
   });
 
   it("もう一度同意すると再開し、タグは重ねて読み込まない", () => {
@@ -299,5 +388,179 @@ describe("撤回（同意しないに変える）", () => {
     deleteAnalyticsCookies();
     expect(document.cookie).not.toMatch(/_gat_UA/);
     expect(document.cookie).toContain("_gallery=keep");
+  });
+});
+
+describe("別のタブでの変更", () => {
+  /** 別のタブが localStorage を書き換えたときに届く storage イベントを再現する */
+  function otherTab(value: string | null) {
+    if (value === null) localStorage.clear();
+    else localStorage.setItem("analytics-consent", value);
+    window.dispatchEvent(
+      new StorageEvent("storage", {
+        key: value === null ? null : "analytics-consent",
+        newValue: value,
+        storageArea: localStorage,
+      }),
+    );
+  }
+
+  it("別のタブで撤回したら、このタブもすぐ止めて再読み込みする", () => {
+    const unsubscribe = subscribeConsent(() => {});
+    setConsent("granted");
+    trackPageView("/", KNOWN);
+    document.cookie = "_ga=GA1.1.1.1; Path=/";
+    const pushes = w().dataLayer!.length;
+
+    otherTab("denied");
+
+    expect(w()[`ga-disable-${ID}`]).toBe(true);
+    expect(browser.reload).toHaveBeenCalledTimes(1);
+    expect(document.cookie).not.toContain("GA1.1.1.1");
+    // 撤回で Google への命令を積まず、以後のイベントも送らない
+    trackPageView("/guides", KNOWN);
+    trackLead();
+    expect(w().dataLayer!.length).toBe(pushes);
+    unsubscribe();
+  });
+
+  it("別のタブで localStorage が消されたときも止める（同意が確かめられない側に倒す）", () => {
+    const unsubscribe = subscribeConsent(() => {});
+    setConsent("granted");
+    otherTab(null);
+    expect(w()[`ga-disable-${ID}`]).toBe(true);
+    expect(browser.reload).toHaveBeenCalledTimes(1);
+    unsubscribe();
+  });
+
+  it("別のタブの選択を、このタブの画面にも反映する", () => {
+    const listener = vi.fn();
+    const unsubscribe = subscribeConsent(listener);
+    otherTab("granted");
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(readConsent()).toBe("granted");
+    unsubscribe();
+  });
+
+  it("関係ないキーの変更では何もしない", () => {
+    const unsubscribe = subscribeConsent(() => {});
+    setConsent("granted");
+    localStorage.setItem("other", "x");
+    window.dispatchEvent(
+      new StorageEvent("storage", { key: "other", newValue: "x" }),
+    );
+    expect(w()[`ga-disable-${ID}`]).toBe(false);
+    expect(browser.reload).not.toHaveBeenCalled();
+    unsubscribe();
+  });
+});
+
+describe("最初の config より前の安全な値", () => {
+  it("タグに渡す最初の命令の時点で、クエリ・ハッシュの無い URL と安全な参照元を設定する", () => {
+    setKnownPaths(KNOWN);
+    history.replaceState(null, "", "/guides?email=a%40example.com#x");
+    setReferrer("https://mail.example.net/inbox?id=123");
+    setConsent("granted");
+    const all = commands();
+    const setIndex = all.findIndex(
+      (args) =>
+        args[0] === "set" &&
+        (args[1] as object) &&
+        "page_location" in (args[1] as object),
+    );
+    const configIndex = all.findIndex((args) => args[0] === "config");
+    expect(setIndex).toBeGreaterThanOrEqual(0);
+    expect(setIndex).toBeLessThan(configIndex);
+    const safe = {
+      page_location: "https://devanect.com/guides",
+      page_referrer: "https://mail.example.net/",
+    };
+    expect(all[setIndex][1]).toEqual(safe);
+    expect(all[configIndex][2]).toMatchObject(safe);
+    expect(JSON.stringify(all)).not.toMatch(/email|inbox|id=123|#x/);
+  });
+
+  it("既知のパスが渡される前でも、実際のパスは送らず固定値にする", () => {
+    history.replaceState(null, "", "/guides/secret-token");
+    setConsent("granted");
+    const config = commands().find((args) => args[0] === "config")!;
+    expect(config[2]).toMatchObject({
+      page_location: `https://devanect.com${UNKNOWN_PATH}`,
+    });
+  });
+});
+
+describe("撤回後の送信ガード（gtag.js がためていたイベントを撤回後に送らせない）", () => {
+  const HIT = `https://www.google-analytics.com/g/collect?v=2&tid=${ID}&en=page_view`;
+
+  function sendAll(url: string) {
+    navigator.sendBeacon(url, "");
+    void fetch(url, { method: "POST" });
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", url);
+    xhr.send("");
+    const img = document.createElement("img");
+    img.src = url;
+    return img;
+  }
+
+  it("同意中は、この測定 ID の送信もそのまま通す", () => {
+    setConsent("granted");
+    const img = sendAll(HIT);
+    expect(net.beacon).toHaveBeenCalledTimes(1);
+    expect(net.fetch).toHaveBeenCalledTimes(1);
+    expect(net.xhrSend).toHaveBeenCalledTimes(1);
+    expect(img.getAttribute("src")).toBe(HIT);
+  });
+
+  it("撤回したら、この測定 ID の送信を beacon・fetch・XHR・画像のどれでも捨てる", () => {
+    setConsent("granted");
+    setConsent("denied");
+    const img = sendAll(HIT);
+    expectNoNetwork();
+    expect(img.getAttribute("src")).toBeNull();
+  });
+
+  it("撤回中でも、ほかの通信（測定 ID が無い・別の ID）は通す", () => {
+    setConsent("granted");
+    setConsent("denied");
+    sendAll("/api/other");
+    sendAll("https://www.google-analytics.com/g/collect?tid=G-OTHER999");
+    expect(net.beacon).toHaveBeenCalledTimes(2);
+    expect(net.fetch).toHaveBeenCalledTimes(2);
+    expect(net.xhrSend).toHaveBeenCalledTimes(2);
+  });
+
+  it("別のタブで撤回されたときも捨てる", () => {
+    const unsubscribe = subscribeConsent(() => {});
+    setConsent("granted");
+    localStorage.setItem("analytics-consent", "denied");
+    window.dispatchEvent(
+      new StorageEvent("storage", {
+        key: "analytics-consent",
+        newValue: "denied",
+        storageArea: localStorage,
+      }),
+    );
+    sendAll(HIT);
+    expectNoNetwork();
+    unsubscribe();
+  });
+
+  it("保存に失敗した撤回でも捨てる", () => {
+    setConsent("granted");
+    restoreStorage = breakStorageWrites("QuotaExceededError");
+    setConsent("denied");
+    sendAll(HIT);
+    expectNoNetwork();
+  });
+
+  it("もう一度同意すると、また通す", () => {
+    setConsent("granted");
+    setConsent("denied");
+    setConsent("granted");
+    sendAll(HIT);
+    expect(net.beacon).toHaveBeenCalledTimes(1);
+    expect(net.xhrSend).toHaveBeenCalledTimes(1);
   });
 });
