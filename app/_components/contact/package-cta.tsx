@@ -12,9 +12,12 @@ export const SELECT_INQUIRY_EVENT = "inquiry:select";
 export function PackageCta({
   type,
   label = "この内容で相談する",
+  variant = "button",
 }: {
   type: InquiryType;
   label?: string;
+  /** button: 角丸のボタン / link: 文中のテキストリンク */
+  variant?: "button" | "link";
 }) {
   return (
     <a
@@ -24,7 +27,11 @@ export function PackageCta({
           new CustomEvent(SELECT_INQUIRY_EVENT, { detail: type }),
         )
       }
-      className="group inline-flex h-12 items-center gap-4 rounded-full border border-ink px-6 text-sm font-bold transition-colors hover:bg-ink hover:text-paper"
+      className={
+        variant === "button"
+          ? "group inline-flex h-12 items-center gap-4 rounded-full border border-ink px-6 text-sm font-bold transition-colors hover:bg-ink hover:text-paper"
+          : "group inline-flex items-center gap-2 text-sm font-bold underline underline-offset-4 hover:text-sub"
+      }
     >
       {label}
       <span
