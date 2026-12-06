@@ -6,6 +6,7 @@ import { site } from "./site";
 import { services, stack } from "./services";
 import { faqs, packages } from "./pricing";
 import type { Work } from "./works";
+import type { Guide } from "./guides";
 
 const PERSON_ID = `${site.url}/#person`;
 const WEBSITE_ID = `${site.url}/#website`;
@@ -130,6 +131,44 @@ export function workGraph(work: Work) {
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "トップ", item: site.url },
           { "@type": "ListItem", position: 2, name: work.title, item: url },
+        ],
+      },
+    ],
+  };
+}
+
+/** ガイド記事: 記事そのもの（著者・公開日）と、パンくず（トップ → ガイド一覧 → 記事） */
+export function guideGraph(guide: Guide) {
+  const url = `${site.url}/guides/${guide.slug}`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "@id": `${url}#article`,
+        headline: guide.title,
+        description: guide.description,
+        url,
+        mainEntityOfPage: url,
+        inLanguage: "ja",
+        datePublished: guide.published,
+        ...(guide.updated && { dateModified: guide.updated }),
+        author: { "@id": PERSON_ID },
+        publisher: { "@id": PERSON_ID },
+        isPartOf: { "@id": WEBSITE_ID },
+        image: `${site.url}/opengraph-image`,
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "トップ", item: site.url },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "ガイド",
+            item: `${site.url}/guides`,
+          },
+          { "@type": "ListItem", position: 3, name: guide.title, item: url },
         ],
       },
     ],
