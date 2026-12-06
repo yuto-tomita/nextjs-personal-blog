@@ -11,6 +11,18 @@ const renamedWorks = [
 const nextConfig: NextConfig = {
   async redirects() {
     return [
+      // 本番だけ: Vercel の既定ドメイン（*.vercel.app）は独自ドメインへ寄せ、同じ内容が 2 か所で公開されるのを防ぐ。
+      // プレビュー（VERCEL_ENV=preview）は確認に使うので転送しない。
+      ...(process.env.VERCEL_ENV === "production"
+        ? [
+            {
+              source: "/:path*",
+              has: [{ type: "host" as const, value: ".*\\.vercel\\.app" }],
+              destination: "https://devanect.com/:path*",
+              permanent: true,
+            },
+          ]
+        : []),
       // 汎用の /resume/:slug より先に置き、旧 URL から 1 回で新ページへ飛ばす
       ...renamedWorks.flatMap(([from, to]) =>
         ["/resume", "/works"].flatMap((base) =>

@@ -12,6 +12,8 @@ export type Work = {
   /** 所属（site.career の org のどれか）。経歴ごとにまとめて表示する */
   org: string;
   tags: string[];
+  /** 「プロジェクト概要」の最初の段落（検索結果・SNS・AI 向けの説明文に使う） */
+  summary: string;
   /** 表示用の期間（例: 2020.04 — 2021.04） */
   period: string;
   /** 職務経歴書の掲載順 */
@@ -30,6 +32,31 @@ function readYearMonth(file: string, key: string, value: unknown) {
     );
   }
   return value;
+}
+
+/** 説明文の長さの上限（検索結果で切られにくい長さ） */
+const SUMMARY_MAX = 120;
+
+/** 本文の「## プロジェクト概要」直後の段落を、Markdown 記法を外した 1 文にする */
+function readSummary(file: string, content: string) {
+  // 「## プロジェクト概要」から次の「## 」見出しの手前まで
+  const section = content
+    .split(/^## プロジェクト概要\s*$/m)[1]
+    ?.split(/^## /m)[0];
+  const paragraph = section
+    ?.split(/\n\s*\n/)
+    .map((block) => block.trim())
+    .find((block) => block && !block.startsWith("#"));
+  if (!paragraph)
+    throw new Error(`${file}: 「## プロジェクト概要」の段落がありません`);
+  const text = paragraph
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/[*_`]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return text.length > SUMMARY_MAX
+    ? `${text.slice(0, SUMMARY_MAX - 1)}…`
+    : text;
 }
 
 function parseWork(file: string): Work {
@@ -69,6 +96,7 @@ function parseWork(file: string): Work {
     slug,
     title,
     org: data.org,
+    summary: readSummary(file, content),
     tags: Array.isArray(data.tag) ? data.tag.map(String) : [],
     period,
     order: data.order,

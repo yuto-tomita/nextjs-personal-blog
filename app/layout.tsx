@@ -4,6 +4,7 @@ import { Header } from "./_components/header";
 import { Footer } from "./_components/footer";
 import { site } from "@/lib/site";
 import { pageMetadata } from "@/lib/metadata";
+import { siteGraph, toJsonLd } from "@/lib/structured-data";
 import "./globals.css";
 
 const inter = Inter({
@@ -24,16 +25,6 @@ export const metadata: Metadata = {
   title: { default: site.title, template: `%s | ${site.name}` },
   ...pageMetadata({ description: site.description, path: "/" }),
   icons: { icon: "/favicon.ico" },
-};
-
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: site.nameJa,
-  alternateName: site.name,
-  url: site.url,
-  jobTitle: site.jobTitle,
-  sameAs: site.sns.map((item) => item.href),
 };
 
 export default function RootLayout({
@@ -59,7 +50,7 @@ export default function RootLayout({
         <Footer />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: toJsonLd(siteGraph()) }}
         />
       </body>
     </html>

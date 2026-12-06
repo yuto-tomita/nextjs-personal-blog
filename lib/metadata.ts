@@ -26,12 +26,17 @@ export function pageMetadata({
       title: fullTitle,
       description,
       url: path,
+      // ページごとに openGraph を書くとルートの画像が引き継がれないため、毎回指定する
+      images: [
+        { url: "/opengraph-image", width: 1200, height: 630, alt: site.title },
+      ],
     },
     twitter: {
-      card: "summary",
+      card: "summary_large_image",
       creator: "@qualidea04",
       title: fullTitle,
       description,
+      images: ["/opengraph-image"],
     },
   };
 }

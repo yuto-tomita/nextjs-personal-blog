@@ -1,0 +1,137 @@
+/**
+ * 検索エンジン・AI 向けの構造化データ（JSON-LD / schema.org）。
+ * 画面に出している内容だけを書く（画面と違う内容を書くと、検索エンジンから不正とみなされる）。
+ */
+import { site } from "./site";
+import { services, stack } from "./services";
+import { faqs, packages } from "./pricing";
+import type { Work } from "./works";
+
+const PERSON_ID = `${site.url}/#person`;
+const WEBSITE_ID = `${site.url}/#website`;
+
+/** <script type="application/ld+json"> に入れる文字列。"<" をエスケープして script の途中終了を防ぐ */
+export function toJsonLd(data: object) {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
+/** "¥15万〜" / "月 ¥5万〜" → 150000 / 50000（円） */
+function minPriceYen(price: string) {
+  const match = price.match(/¥\s*([\d.]+)\s*万/);
+  return match ? Math.round(Number(match[1]) * 10_000) : undefined;
+}
+
+function person() {
+  return {
+    "@type": "Person",
+    "@id": PERSON_ID,
+    name: site.nameJa,
+    alternateName: site.name,
+    url: site.url,
+    image: `${site.url}/profile.jpg`,
+    jobTitle: site.jobTitle,
+    description: site.description,
+    knowsAbout: stack.flatMap((group) =>
+      group.items.map((item) => item.replace(/（.*）/, "")),
+    ),
+    sameAs: site.sns.map((item) => item.href),
+  };
+}
+
+/** 全ページ共通: 人物とサイト */
+export function siteGraph() {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      person(),
+      {
+        "@type": "WebSite",
+        "@id": WEBSITE_ID,
+        url: site.url,
+        name: site.title,
+        description: site.description,
+        inLanguage: "ja",
+        publisher: { "@id": PERSON_ID },
+      },
+    ],
+  };
+}
+
+/** トップ: 提供サービス・パッケージ（料金の目安）・よくある質問 */
+export function homeGraph() {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      ...services.map((service) => ({
+        "@type": "Service",
+        "@id": `${site.url}/#service-${service.no}`,
+        name: service.titleJa,
+        description: service.summary,
+        provider: { "@id": PERSON_ID },
+        areaServed: { "@type": "Country", name: "日本" },
+        url: `${site.url}/#service`,
+      })),
+      {
+        "@type": "OfferCatalog",
+        "@id": `${site.url}/#packages`,
+        name: "パッケージ",
+        url: `${site.url}/#packages`,
+        itemListElement: packages.map((item) => {
+          const min = minPriceYen(item.price);
+          return {
+            "@type": "Offer",
+            name: item.name,
+            description: item.summary,
+            offeredBy: { "@id": PERSON_ID },
+            ...(min !== undefined && {
+              priceSpecification: {
+                "@type": "PriceSpecification",
+                priceCurrency: "JPY",
+                minPrice: min,
+                ...(item.price.startsWith("月") && { unitText: "MONTH" }),
+              },
+            }),
+          };
+        }),
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${site.url}/#faq`,
+        mainEntity: faqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.q,
+          acceptedAnswer: { "@type": "Answer", text: faq.a },
+        })),
+      },
+    ],
+  };
+}
+
+/** 実績詳細: 実績そのものと、パンくず（実績一覧はトップの一部で別ページがないため、トップ → 実績の 2 段） */
+export function workGraph(work: Work) {
+  const url = `${site.url}/works/${work.slug}`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CreativeWork",
+        "@id": `${url}#work`,
+        name: work.title,
+        headline: work.title,
+        description: work.summary,
+        url,
+        inLanguage: "ja",
+        keywords: work.tags.join(", "),
+        creator: { "@id": PERSON_ID },
+        isPartOf: { "@id": WEBSITE_ID },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "トップ", item: site.url },
+          { "@type": "ListItem", position: 2, name: work.title, item: url },
+        ],
+      },
+    ],
+  };
+}

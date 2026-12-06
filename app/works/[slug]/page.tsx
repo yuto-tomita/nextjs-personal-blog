@@ -5,6 +5,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { getAllWorks, getWork } from "@/lib/works";
 import { pageMetadata } from "@/lib/metadata";
+import { toJsonLd, workGraph } from "@/lib/structured-data";
 import { ButtonLink, MoreLinks } from "../../_components/more-link";
 import { Section } from "../../_components/section";
 
@@ -30,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!work) return {};
   return pageMetadata({
     title: work.title,
-    description: `${work.period}｜${work.title}`,
+    description: work.summary,
     path: `/works/${work.slug}`,
   });
 }
@@ -84,6 +85,10 @@ export default async function WorkDetailPage({ params }: Props) {
           <ButtonLink href="/#contact">相談する</ButtonLink>
         </MoreLinks>
       </Section>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: toJsonLd(workGraph(work)) }}
+      />
     </article>
   );
 }
