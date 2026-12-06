@@ -1,7 +1,14 @@
+import Link from "next/link";
 import { Section } from "./section";
 import { ButtonLink, MoreLinks } from "./more-link";
 import { PackageCta } from "./contact/package-cta";
-import { assurances, services, stack, workflow } from "@/lib/services";
+import {
+  assurances,
+  homepage,
+  services,
+  stack,
+  workflow,
+} from "@/lib/services";
 import { faqs, packages, priceList } from "@/lib/pricing";
 
 function Bullets({ items }: { items: readonly string[] }) {
@@ -40,15 +47,68 @@ export function ServiceSections() {
                 {service.title}
               </p>
               <h3 className="mt-3 text-xl font-bold">{service.titleJa}</h3>
-              <p className="mt-5 text-body leading-[1.9]">
-                {service.summary}
-              </p>
+              <p className="mt-5 text-body leading-[1.9]">{service.summary}</p>
               <div className="mt-6 text-sub">
                 <Bullets items={service.points} />
               </div>
             </li>
           ))}
         </ol>
+
+        <section
+          id="homepage"
+          aria-labelledby="homepage-title"
+          className="mt-3 scroll-mt-16 rounded-lg border border-line bg-card p-6 md:p-10"
+        >
+          <p className="text-label font-bold tracking-[0.08em] text-sub uppercase">
+            Website for Companies &amp; Shops
+          </p>
+          <h3 id="homepage-title" className="mt-3 text-2xl font-bold">
+            {homepage.title}
+          </h3>
+          <p className="mt-5 max-w-[46rem] text-body leading-[1.9]">
+            {homepage.lead}
+          </p>
+
+          <div className="mt-8 grid gap-8 md:grid-cols-2 md:gap-12">
+            <div>
+              <p className="mb-3 text-sm font-bold">
+                ご依頼の例
+                <span className="ml-2 font-normal text-sub">（架空の例）</span>
+              </p>
+              <ul className="space-y-3">
+                {homepage.examples.map((item) => (
+                  <li
+                    key={item.label}
+                    className="flex gap-3 text-sm leading-relaxed"
+                  >
+                    <span className="h-fit shrink-0 rounded-full border border-line px-2.5 text-label leading-6 font-bold">
+                      {item.label}
+                    </span>
+                    {item.body}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <p className="mb-3 text-sm font-bold">対応する内容</p>
+              <Bullets items={homepage.includes} />
+            </div>
+          </div>
+
+          <p className="mt-8 border-t border-line pt-6 text-sm leading-relaxed text-sub">
+            金額は、ページ数や内容をお伺いしたうえでお見積りします。
+            <Link href="#pricing" className="underline underline-offset-4">
+              料金の目安
+            </Link>
+            もあわせてご覧ください。
+          </p>
+          <MoreLinks>
+            <ButtonLink href="#contact" variant="solid">
+              ホームページ制作を相談する
+            </ButtonLink>
+          </MoreLinks>
+        </section>
       </Section>
 
       <Section
