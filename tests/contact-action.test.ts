@@ -19,7 +19,7 @@ const VALID = {
   name: "山田 太郎",
   company: "テスト株式会社",
   email: "  taro@example.com ",
-  type: "技術顧問",
+  type: "LP 制作・更新",
   message: "相談内容の本文です",
 };
 
@@ -87,7 +87,7 @@ describe("sendInquiry（Resend 経由）", () => {
     expect(body.from).toBe(ENV.CONTACT_FROM);
     expect(body.to).toEqual([ENV.CONTACT_TO]);
     expect(body.reply_to).toBe("taro@example.com");
-    expect(body.subject).toBe("【サイトからのご相談】技術顧問");
+    expect(body.subject).toBe("【サイトからのご相談】LP 制作・更新");
     expect(body.text).toContain("お名前: 山田 太郎");
     expect(body.text).toContain(VALID.message);
   });
@@ -142,6 +142,17 @@ describe("sendInquiry（Resend 経由）", () => {
     expect(result.status).toBe("success");
     expect(JSON.parse(fetchMock.mock.calls[0][1].body).subject).toBe(
       "【サイトからのご相談】受付の仕組み作り",
+    );
+  });
+
+  it("掲載をやめた種類（技術顧問）は、開いたままのフォームからの送信として受け付ける", async () => {
+    const result = await sendInquiry(
+      initial,
+      form({ ...VALID, type: "技術顧問" }),
+    );
+    expect(result.status).toBe("success");
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).subject).toBe(
+      "【サイトからのご相談】技術顧問",
     );
   });
 

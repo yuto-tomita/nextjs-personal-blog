@@ -102,10 +102,10 @@ describe("メニューのボタンからの引き継ぎ", () => {
   it("選ばれた種類は、本人が変更・解除できる", async () => {
     await act(async () => {
       window.dispatchEvent(
-        new CustomEvent(SELECT_INQUIRY_EVENT, { detail: "技術顧問" }),
+        new CustomEvent(SELECT_INQUIRY_EVENT, { detail: "スポット修正・調査" }),
       );
     });
-    expect(select().value).toBe("技術顧問");
+    expect(select().value).toBe("スポット修正・調査");
     await choose("AI 業務自動化");
     expect(select().value).toBe("AI 業務自動化");
     await choose("");

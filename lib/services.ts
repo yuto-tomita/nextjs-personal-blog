@@ -67,7 +67,7 @@ export const services: readonly {
       "テストコード・Storybook の整備",
       "依頼・テスト・確認フローの整備",
     ],
-    menus: ["advisory", "spot"],
+    menus: ["spot"],
   },
 ];
 
