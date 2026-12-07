@@ -93,23 +93,33 @@ export function ServiceSections() {
         lead="個別に頼めるメニューと、期間・料金の目安です。実際の金額は、内容をお伺いしたうえでお見積りします。初回のご相談とお見積りは無料で、制作・調査の作業は有料です。"
       >
         {/* 旧「パッケージ」へのリンク（/#packages）もここに着くようにする */}
-        <ul id="packages" className="grid scroll-mt-16 gap-3 lg:grid-cols-2">
+        {/*
+          PC（lg 以上）は 2 列。各カードを 5 段（見出し・価格・こんな方に・本文・ボタン）の subgrid にして、
+          同じ行のカード同士で価格の帯・「こんな方に」・ボタンの高さをそろえる。高さは固定せず、各段は中身の多い方に合わせて伸びる。
+          スマホ・タブレットは 1 列で、カードの高さは中身のまま。
+        */}
+        <ul
+          id="packages"
+          className="grid scroll-mt-16 gap-3 lg:grid-cols-2 lg:gap-y-0"
+        >
           {offers.map((item) => (
             <li
               key={item.id}
               // 旧リンク（/#homepage・/#intake）はこのカードに着く
               id={item.anchor}
-              className="flex scroll-mt-16 flex-col rounded-lg border border-line bg-card p-6 md:p-10"
+              className="flex scroll-mt-16 flex-col rounded-lg border border-line bg-card p-6 md:p-10 lg:row-span-5 lg:mb-3 lg:grid lg:grid-rows-subgrid lg:gap-y-0"
             >
-              <p className="text-label font-bold tracking-[0.08em] text-sub uppercase">
-                {item.label}
-              </p>
-              <h3 className="mt-3 text-2xl font-bold tracking-[0.02em]">
-                {item.name}
-              </h3>
-              {item.subtitle && (
-                <p className="mt-2 text-sm text-sub">{item.subtitle}</p>
-              )}
+              <div>
+                <p className="text-label font-bold tracking-[0.08em] text-sub uppercase">
+                  {item.label}
+                </p>
+                <h3 className="mt-3 text-2xl font-bold tracking-[0.02em]">
+                  {item.name}
+                </h3>
+                {item.subtitle && (
+                  <p className="mt-2 text-sm text-sub">{item.subtitle}</p>
+                )}
+              </div>
 
               <div className="mt-6 border-y border-line py-5">
                 {item.priceLabel && (
@@ -142,43 +152,45 @@ export function ServiceSections() {
                 <p className="mt-1 text-sm leading-relaxed">{item.forWhom}</p>
               </div>
 
-              <p className="mt-6 text-body leading-[1.9]">{item.summary}</p>
+              <div>
+                <p className="mt-6 text-body leading-[1.9]">{item.summary}</p>
 
-              {item.examples && (
+                {item.examples && (
+                  <div className="mt-6">
+                    <p className="mb-3 text-sm font-bold">
+                      ご依頼の例
+                      <span className="ml-2 font-normal text-sub">
+                        （架空の例）
+                      </span>
+                    </p>
+                    <ul className="space-y-3">
+                      {item.examples.map((example) => (
+                        <li
+                          key={example.label}
+                          className="flex gap-3 text-sm leading-relaxed"
+                        >
+                          <span className="h-fit shrink-0 rounded-full border border-line px-2.5 text-label leading-6 font-bold">
+                            {example.label}
+                          </span>
+                          {example.body}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
                 <div className="mt-6">
                   <p className="mb-3 text-sm font-bold">
-                    ご依頼の例
-                    <span className="ml-2 font-normal text-sub">
-                      （架空の例）
-                    </span>
+                    {item.includesLabel ?? "含まれるもの"}
                   </p>
-                  <ul className="space-y-3">
-                    {item.examples.map((example) => (
-                      <li
-                        key={example.label}
-                        className="flex gap-3 text-sm leading-relaxed"
-                      >
-                        <span className="h-fit shrink-0 rounded-full border border-line px-2.5 text-label leading-6 font-bold">
-                          {example.label}
-                        </span>
-                        {example.body}
-                      </li>
-                    ))}
-                  </ul>
+                  <Bullets items={item.includes} />
                 </div>
-              )}
-
-              <div className="mt-6">
-                <p className="mb-3 text-sm font-bold">
-                  {item.includesLabel ?? "含まれるもの"}
-                </p>
-                <Bullets items={item.includes} />
+                {item.separately && (
+                  <p className="mt-6 text-sm leading-relaxed text-sub">
+                    ※ {item.separately}
+                  </p>
+                )}
               </div>
-              {item.separately && (
-                <p className="mt-6 text-sm leading-relaxed text-sub">
-                  ※ {item.separately}
-                </p>
-              )}
 
               <div className="mt-auto pt-10">
                 <p className="mb-3 text-xs text-sub">

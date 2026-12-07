@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 import { takeRateLimit } from "@/lib/rate-limit";
-import { isInquiryType, type ContactState } from "./schema";
+import { isAcceptedInquiryType, type ContactState } from "./schema";
 
 const LIMITS = { name: 100, company: 100, email: 254, message: 5000 } as const;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -56,8 +56,8 @@ export async function sendInquiry(
     errors.company = "100 文字以内で入力してください";
   if (!email || email.length > LIMITS.email || !EMAIL.test(email))
     errors.email = "メールアドレスを正しく入力してください";
-  // ご相談の種類は任意。選ぶ場合は一覧にある値だけを受け付ける
-  if (type && !isInquiryType(type))
+  // ご相談の種類は任意。選ぶ場合は一覧にある値（と掲載をやめた種類）だけを受け付ける
+  if (type && !isAcceptedInquiryType(type))
     errors.type = "ご相談の種類を一覧から選び直してください";
   if (!message) errors.message = "ご相談内容を入力してください";
   else if (message.length > LIMITS.message)

@@ -1,5 +1,9 @@
 /** フォームの「ご相談の種類」（選ぶのは任意） */
-export { inquiryTypes, isInquiryType } from "@/lib/inquiry";
+export {
+  inquiryTypes,
+  isAcceptedInquiryType,
+  isInquiryType,
+} from "@/lib/inquiry";
 
 export type ContactFields = "name" | "company" | "email" | "type" | "message";
 

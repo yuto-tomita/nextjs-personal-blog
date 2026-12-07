@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { displayPrice, offerById, offers } from "@/lib/pricing";
-import { inquiryTypes } from "@/lib/inquiry";
+import {
+  inquiryTypes,
+  isAcceptedInquiryType,
+  isInquiryType,
+} from "@/lib/inquiry";
 import { services } from "@/lib/services";
 
-/** 料金のある 6 メニュー。名前・価格・期間・目安は 1 文字も変えない（Web サイト制作の目安だけ 2026-12 に「2〜3ページ程度」へ変更） */
+/** 料金のある 5 メニュー（2026-12 に技術顧問を掲載終了）。名前・価格・期間・目安は 1 文字も変えない（Web サイト制作の目安だけ 2026-12 に「2〜3ページ程度」へ変更） */
 const PRICED = [
   ["website", "Web サイト制作", "¥6万〜", "1〜2か月", "2〜3ページ程度"],
   [
@@ -34,17 +38,10 @@ const PRICED = [
     "内容に応じて",
     "文言・表示の修正、不具合調査、原因の切り分け",
   ],
-  [
-    "advisory",
-    "技術顧問",
-    "月 ¥5万〜",
-    "月単位",
-    "技術選定・コードレビュー・開発体制のご相談",
-  ],
 ] as const;
 
 describe("メニューと料金の目安（個別に頼めるメニューの正本）", () => {
-  it("料金のある 6 メニューは、名前・価格・期間・目安が変更前と同じ", () => {
+  it("料金のある 5 メニューは、名前・価格・期間・目安が変更前と同じ", () => {
     const priced = offers
       .filter((item) => item.id !== "intake")
       .map((item) => [item.id, item.name, item.price, item.period, item.note]);
@@ -60,8 +57,8 @@ describe("メニューと料金の目安（個別に頼めるメニューの正�
     expect(intake.estimate).toMatch(/お見積り/);
   });
 
-  it("メニューは 7 件で、id・リンク先の id・相談の種類は重複しない", () => {
-    expect(offers).toHaveLength(7);
+  it("メニューは 6 件で、id・リンク先の id・相談の種類は重複しない", () => {
+    expect(offers).toHaveLength(6);
     for (const key of ["id", "anchor", "inquiryType"] as const) {
       const values = offers.map((item) => item[key]);
       expect(new Set(values).size).toBe(values.length);
@@ -81,17 +78,24 @@ describe("メニューと料金の目安（個別に頼めるメニューの正�
     for (const item of offers) expect(inquiryTypes).toContain(item.inquiryType);
   });
 
-  it("フォームの種類は指定の 8 つ（変更なし）", () => {
+  it("フォームの種類は 7 つ（技術顧問は掲載をやめた）", () => {
     expect(inquiryTypes).toEqual([
       "受付の仕組み作り",
       "ホームページ制作・改修",
       "LP 制作・更新",
       "AI 業務自動化",
       "スポット修正・調査",
-      "技術顧問",
       "既存 Web システムの機能追加・改修",
       "その他・まだ決まっていない",
     ]);
+  });
+
+  it("技術顧問はメニュー・提供サービスのリンク・フォームの一覧に出さず、送信だけは受け付ける", () => {
+    const listed = JSON.stringify({ offers, services, inquiryTypes });
+    expect(listed).not.toMatch(/技術顧問|advisory/);
+    expect(isInquiryType("技術顧問")).toBe(false);
+    expect(isAcceptedInquiryType("技術顧問")).toBe(true);
+    expect(isAcceptedInquiryType("改ざんされた値")).toBe(false);
   });
 
   it("「こんな方に」は全メニューで 1 文ずつ", () => {
@@ -216,7 +220,6 @@ describe("/llms.txt と構造化データも同じデータから作る", () => 
       ["既存 Web システムの機能追加・改修", 40000],
       ["AI 業務自動化の試験導入（PoC）", 200000],
       ["スポット修正・調査", 10000],
-      ["技術顧問", 50000],
     ]);
     expect(catalog.itemListElement[0].url).toMatch(/#homepage$/);
     // モニター価格であることも構造化データに書く（数値は 60000 のまま）
