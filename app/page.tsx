@@ -3,7 +3,10 @@ import Image from "next/image";
 import { Section } from "./_components/section";
 import { WorkList } from "./_components/work-list";
 import { ButtonLink, MoreLinks } from "./_components/more-link";
-import { ServiceSections } from "./_components/service-sections";
+import {
+  ProcessSections,
+  ServiceSections,
+} from "./_components/service-sections";
 import { ContactForm } from "./_components/contact/contact-form";
 import { getWorksByCareer } from "@/lib/works";
 import { site } from "@/lib/site";
@@ -23,7 +26,16 @@ export default function Home() {
   return (
     <>
       {/* Hero */}
-      <section className="section-y bg-paper">
+      {/*
+        背景は装飾なので CSS 背景で敷く。波は画像の右下にあるため、PC は右下を基準に置き、
+        左（文字側）から白を重ねて文字の可読性を保つ。スマホは縦長で文字が全幅にかかるので、
+        下寄せにして上（文字側）を白く強めに覆い、波は下端にだけ見せる。
+      */}
+      <section className="relative isolate overflow-hidden bg-paper bg-[url(/images/hero-background.webp)] bg-cover bg-[position:75%_bottom] bg-no-repeat section-y md:bg-[position:right_bottom]">
+        <div
+          aria-hidden
+          className="absolute inset-0 -z-10 bg-linear-to-b from-white/90 via-white/75 to-white/35 md:bg-linear-to-r md:from-white/85 md:via-white/55 md:to-white/0"
+        />
         <div className="container-x md:py-8">
           <p className="text-label font-bold tracking-[0.08em] text-sub uppercase">
             {site.nameJa} / {site.name} — {site.jobTitle}
@@ -50,11 +62,14 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Service / Pricing */}
+      <ServiceSections />
+
       {/* Profile */}
       <Section
         id="profile"
         tone="gray"
-        no="01"
+        no="03"
         label="Profile"
         title="プロフィール"
       >
@@ -119,7 +134,7 @@ export default function Home() {
       {/* Works */}
       <Section
         id="works"
-        no="02"
+        no="04"
         label="Works"
         title="実績"
         lead="これまでに携わってきたプロジェクトを、経歴ごとにまとめています。担当範囲や工夫した点は、各プロジェクトの詳細をご覧ください。"
@@ -147,12 +162,13 @@ export default function Home() {
         </div>
       </Section>
 
-      {/* Service / Packages / Pricing / Process / Why / FAQ / Skills */}
-      <ServiceSections />
+      {/* Process / Why / FAQ / Skills */}
+      <ProcessSections />
 
       {/* Contact */}
       <Section
         id="contact"
+        tone="gray"
         no="09"
         label="Contact"
         title="ご相談・お見積り"
