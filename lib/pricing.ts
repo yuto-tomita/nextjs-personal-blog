@@ -7,23 +7,33 @@
  */
 
 import type { InquiryType } from "./inquiry";
-import { homepage } from "./services";
 
 /**
- * 提供メニューと料金の目安（元データはここ 1 か所。画面・/llms.txt・構造化データはすべてここから作る）。
+ * 個別に頼めるメニュー（料金の目安）の正本。画面・/llms.txt・構造化データ・提供サービスからのリンクは、すべてここから作る。
  * 金額・期間・目安の文言は 2026-12 時点の掲載内容をそのまま引き継いでいる。新しい料金・納期は決めていない。
+ * 料金を決めていないメニュー（個別見積もり）は、期間・目安を持たず、数字を入れない。
  */
 export type Offer = {
   id: string;
+  /** ページ内リンクの id（旧リンク #homepage・#intake もここで受ける） */
+  anchor: string;
   label: string;
   name: string;
+  /** 名前を補う短い説明（旧名称との対応など） */
+  subtitle?: string;
   /** フォームで選ぶ「ご相談の種類」 */
   inquiryType: InquiryType;
+  /** 「¥6万〜」など。料金を決めていないものは「個別見積もり」 */
   price: string;
-  period: string;
+  period?: string;
   /** 料金の目安の前提（ページ数・範囲など） */
-  note: string;
+  note?: string;
+  /** 個別見積もりの決め方 */
+  estimate?: string;
   summary: string;
+  /** 架空の依頼例（実在の実績ではない） */
+  examples?: readonly { label: string; body: string }[];
+  includesLabel?: string;
   includes: readonly string[];
   /** こんな方に（状況 → 何を頼みたい人か、を 1 文で） */
   forWhom: string;
@@ -34,22 +44,61 @@ export type Offer = {
 export const offers: readonly Offer[] = [
   {
     id: "website",
+    anchor: "homepage",
     label: "Website",
     name: "Web サイト制作",
+    subtitle: "会社・店舗のホームページの新規制作・改修",
     inquiryType: "ホームページ制作・改修",
     price: "¥6万〜",
     period: "1〜2か月",
     note: "5〜10ページ程度",
     summary:
-      "会社や店舗のホームページを、新規制作・既存サイトの改修のどちらでもお引き受けします。",
-    includes: homepage.includes,
+      "会社や店舗の顔になるホームページを、新規制作・既存サイトの改修のどちらでもお引き受けします。",
+    examples: [
+      {
+        label: "新規",
+        body: "会社のトップページ・事業紹介・お問い合わせのページを新しく作る。",
+      },
+      {
+        label: "改修",
+        body: "古い会社サイトのスマホ表示やお問い合わせまでの導線を見直し、公開時に指定のメールアドレスへお問い合わせが届くかを確認する。",
+      },
+    ],
+    includes: [
+      "デザイン",
+      "スマートフォン対応",
+      "WordPress を含む公開環境のご相談",
+      "基本的な SEO の設定（ページのタイトル・説明文・見出し）",
+      "お問い合わせフォーム 1 つの入力チェックと迷惑送信対策",
+      "公開時のテスト送信と、指定先での受信の確認",
+    ],
     forWhom:
       "会社や店舗のホームページが無い・古くなっていて、新しく作るか見直したい方に。",
     separately:
       "予約・見積もりの受付の仕組みや、外部サービスとの連携はこの料金に含みません。内容をお伺いして別途お見積りします。",
   },
   {
+    id: "intake",
+    anchor: "intake",
+    label: "Booking & Estimate Intake",
+    name: "予約・見積もりの受付の仕組み作り",
+    inquiryType: "受付の仕組み作り",
+    price: "個別見積もり",
+    estimate:
+      "料金は、受け付けたい内容や、ほかのサービスとの連携の有無をお伺いしたうえでお見積りします。",
+    summary:
+      "不動産・設備・修理などの会社向けに、予約の希望日や見積もりに必要な写真が、最初のお問い合わせの時点でそろって届く受付の仕組みを作ります。",
+    includesLabel: "ご相談いただける形",
+    includes: [
+      "今お使いのホームページへの追加",
+      "ホームページの新規制作とあわせての導入",
+    ],
+    forWhom:
+      "予約の希望日や見積もりに必要な写真を、最初のお問い合わせの時点でそろえて受け付けたい方に。",
+  },
+  {
     id: "lp",
+    anchor: "offer-lp",
     label: "LP Production",
     name: "LP 制作・更新",
     inquiryType: "LP 制作・更新",
@@ -70,6 +119,7 @@ export const offers: readonly Offer[] = [
   },
   {
     id: "system",
+    anchor: "offer-system",
     label: "System Enhancement",
     name: "既存 Web システムの機能追加・改修",
     inquiryType: "既存 Web システムの機能追加・改修",
@@ -84,6 +134,7 @@ export const offers: readonly Offer[] = [
   },
   {
     id: "ai",
+    anchor: "offer-ai",
     label: "AI Automation PoC",
     name: "AI 業務自動化の試験導入（PoC）",
     inquiryType: "AI 業務自動化",
@@ -104,6 +155,7 @@ export const offers: readonly Offer[] = [
   },
   {
     id: "spot",
+    anchor: "offer-spot",
     label: "Spot Fix",
     name: "スポット修正・調査",
     inquiryType: "スポット修正・調査",
@@ -122,6 +174,7 @@ export const offers: readonly Offer[] = [
   },
   {
     id: "advisory",
+    anchor: "offer-advisory",
     label: "Technical Advisory",
     name: "技術顧問",
     inquiryType: "技術顧問",
@@ -140,6 +193,14 @@ export const offers: readonly Offer[] = [
       "社内に技術的な判断を相談できる人がおらず、月単位で継続して相談したい方に。",
   },
 ];
+
+/** id からメニューを引く（提供サービスのリンク用。存在しない id はビルド時にエラーにする） */
+export function offerById(id: string): Offer {
+  const offer = offers.find((item) => item.id === id);
+  if (!offer)
+    throw new Error(`lib/pricing.ts に id "${id}" のメニューがありません`);
+  return offer;
+}
 
 export const faqs: readonly { q: string; a: string }[] = [
   {

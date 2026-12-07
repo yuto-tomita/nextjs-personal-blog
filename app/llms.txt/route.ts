@@ -1,12 +1,6 @@
 import { site } from "@/lib/site";
-import {
-  assurances,
-  homepage,
-  intake,
-  services,
-  workflow,
-} from "@/lib/services";
-import { faqs, offers } from "@/lib/pricing";
+import { assurances, services, workflow } from "@/lib/services";
+import { faqs, offerById, offers, type Offer } from "@/lib/pricing";
 import { getWorksByCareer } from "@/lib/works";
 
 /**
@@ -14,6 +8,18 @@ import { getWorksByCareer } from "@/lib/works";
  * 画面と同じデータから作るので、サイトを更新すれば自動で揃う。ビルド時に 1 回だけ生成する。
  */
 export const dynamic = "force-static";
+
+/** 料金の行。期間・目安・見積もりの決め方は、あるものだけを並べる（無いものは書かない） */
+function priceLine(item: Offer) {
+  const details = [
+    item.period && `期間の目安 ${item.period}`,
+    item.note,
+    item.estimate,
+  ].filter(Boolean);
+  return details.length > 0
+    ? `${item.price}（${details.join("・")}）`
+    : item.price;
+}
 
 export function GET() {
   const url = (hash: string) => `${site.url}/${hash}`;
@@ -32,34 +38,23 @@ export function GET() {
     "",
     "## 提供サービス",
     "",
-    ...services.map(
-      (item) => `- [${item.titleJa}](${url("#service")}): ${item.summary}`,
-    ),
-    "",
-    `### [${intake.title}](${url("#intake")})`,
-    "",
-    intake.lead,
-    "",
-    ...intake.points.map((item) => `- ご相談いただける形: ${item}`),
-    `- 金額: ${intake.price}`,
-    "",
-    `### [${homepage.title}](${url("#homepage")})`,
-    "",
-    homepage.lead,
-    "",
-    ...homepage.examples.map(
-      (item) => `- 依頼例（架空）・${item.label}: ${item.body}`,
-    ),
-    ...homepage.includes.map((item) => `- 対応する内容: ${item}`),
-    "- 金額: ページ数や内容をお伺いしたうえでお見積り（料金の目安の「Web サイト制作」を参照）",
+    ...services.flatMap((item) => [
+      `- [${item.titleJa}](${url("#service")}): ${item.summary}`,
+      `  - 該当するメニュー: ${item.menus.map((id) => offerById(id).name).join("、")}（あてはまらない場合も個別にご相談いただけます）`,
+    ]),
     "",
     "## メニューと料金の目安",
     "",
     "初回のご相談とお見積りは無料です。制作・調査の作業は有料です。実際の金額は内容をお伺いしたうえでお見積りします。",
     "",
     ...offers.flatMap((item) => [
-      `- [${item.name}](${url("#pricing")}): ${item.price}（期間の目安 ${item.period}・${item.note}）。${item.summary}`,
+      `- [${item.name}](${url(`#${item.anchor}`)}): ${priceLine(item)}。${item.summary}`,
+      ...(item.subtitle ? [`  - 内容: ${item.subtitle}`] : []),
       `  - こんな方に: ${item.forWhom}`,
+      `  - ${item.includesLabel ?? "含まれるもの"}: ${item.includes.join("、")}`,
+      ...(item.examples ?? []).map(
+        (example) => `  - 依頼例（架空）・${example.label}: ${example.body}`,
+      ),
       ...(item.separately ? [`  - 別途ご相談: ${item.separately}`] : []),
     ]),
     "",

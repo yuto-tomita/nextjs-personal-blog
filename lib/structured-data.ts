@@ -83,6 +83,7 @@ export function homeGraph() {
             "@type": "Offer",
             name: item.name,
             description: item.summary,
+            url: `${site.url}/#${item.anchor}`,
             offeredBy: { "@id": PERSON_ID },
             ...(min !== undefined && {
               priceSpecification: {

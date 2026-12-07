@@ -1,27 +1,87 @@
 import { describe, expect, it } from "vitest";
-import { offers } from "@/lib/pricing";
+import { offerById, offers } from "@/lib/pricing";
 import { inquiryTypes } from "@/lib/inquiry";
-import { homepage, intake } from "@/lib/services";
+import { services } from "@/lib/services";
 
-describe("メニューと料金の目安（元データ 1 か所）", () => {
-  it("6 つのメニューと価格をそのまま維持している", () => {
-    expect(offers.map((item) => [item.name, item.price])).toEqual([
-      ["Web サイト制作", "¥6万〜"],
-      ["LP 制作・更新", "¥15万〜"],
-      ["既存 Web システムの機能追加・改修", "¥4万〜"],
-      ["AI 業務自動化の試験導入（PoC）", "¥20万〜"],
-      ["スポット修正・調査", "¥1万〜"],
-      ["技術顧問", "月 ¥5万〜"],
-    ]);
+/** main（変更前）に掲載していた 6 メニュー。名前・価格・期間・目安は 1 文字も変えない */
+const PRICED = [
+  ["website", "Web サイト制作", "¥6万〜", "1〜2か月", "5〜10ページ程度"],
+  [
+    "lp",
+    "LP 制作・更新",
+    "¥15万〜",
+    "2〜3週間",
+    "1ページ・原稿や素材をご支給いただく場合",
+  ],
+  [
+    "system",
+    "既存 Web システムの機能追加・改修",
+    "¥4万〜",
+    "内容に応じて",
+    "現状の調査から実装・確認まで",
+  ],
+  [
+    "ai",
+    "AI 業務自動化の試験導入（PoC）",
+    "¥20万〜",
+    "2〜4週間",
+    "生成 AI・AI エージェント・スプレッドシート連携",
+  ],
+  [
+    "spot",
+    "スポット修正・調査",
+    "¥1万〜",
+    "内容に応じて",
+    "文言・表示の修正、不具合調査、原因の切り分け",
+  ],
+  [
+    "advisory",
+    "技術顧問",
+    "月 ¥5万〜",
+    "月単位",
+    "技術選定・コードレビュー・開発体制のご相談",
+  ],
+] as const;
+
+describe("メニューと料金の目安（個別に頼めるメニューの正本）", () => {
+  it("料金のある 6 メニューは、名前・価格・期間・目安が変更前と同じ", () => {
+    const priced = offers
+      .filter((item) => item.id !== "intake")
+      .map((item) => [item.id, item.name, item.price, item.period, item.note]);
+    expect(priced).toEqual(PRICED.map((row) => [...row]));
   });
 
-  it("各メニューのボタンが選ぶ種類は、フォームの一覧にあり重複しない", () => {
-    const types = offers.map((item) => item.inquiryType);
-    for (const type of types) expect(inquiryTypes).toContain(type);
-    expect(new Set(types).size).toBe(types.length);
+  it("受付の仕組み作りは「個別見積もり」で、金額・期間・目安の数字を持たない", () => {
+    const intake = offerById("intake");
+    expect(intake.price).toBe("個別見積もり");
+    expect(intake.period).toBeUndefined();
+    expect(intake.note).toBeUndefined();
+    expect(`${intake.price}${intake.estimate}`).not.toMatch(/[0-9０-９¥円万]/);
+    expect(intake.estimate).toMatch(/お見積り/);
   });
 
-  it("フォームの種類は指定の 8 つ", () => {
+  it("メニューは 7 件で、id・リンク先の id・相談の種類は重複しない", () => {
+    expect(offers).toHaveLength(7);
+    for (const key of ["id", "anchor", "inquiryType"] as const) {
+      const values = offers.map((item) => item[key]);
+      expect(new Set(values).size).toBe(values.length);
+    }
+  });
+
+  it("旧リンク #homepage は Web サイト制作、#intake は受付の仕組み作りに着く", () => {
+    expect(offers.find((item) => item.anchor === "homepage")?.name).toBe(
+      "Web サイト制作",
+    );
+    expect(offers.find((item) => item.anchor === "intake")?.name).toBe(
+      "予約・見積もりの受付の仕組み作り",
+    );
+  });
+
+  it("各メニューのボタンが選ぶ種類は、フォームの一覧にある", () => {
+    for (const item of offers) expect(inquiryTypes).toContain(item.inquiryType);
+  });
+
+  it("フォームの種類は指定の 8 つ（変更なし）", () => {
     expect(inquiryTypes).toEqual([
       "受付の仕組み作り",
       "ホームページ制作・改修",
@@ -35,9 +95,7 @@ describe("メニューと料金の目安（元データ 1 か所）", () => {
   });
 
   it("「こんな方に」は全メニューで 1 文ずつ", () => {
-    for (const item of offers) {
-      expect(item.forWhom).toMatch(/^[^。\n]+。$/);
-    }
+    for (const item of offers) expect(item.forWhom).toMatch(/^[^。\n]+。$/);
   });
 
   it("おすすめ等のバッジ用の文言を持たない", () => {
@@ -45,33 +103,66 @@ describe("メニューと料金の目安（元データ 1 か所）", () => {
   });
 
   it("Web サイト制作の料金に、予約・見積もりの受付や外部連携は含めない（別途と明記）", () => {
-    const website = offers.find((item) => item.id === "website")!;
+    const website = offerById("website");
+    expect(website.subtitle).toBe("会社・店舗のホームページの新規制作・改修");
     expect(website.separately).toMatch(/予約・見積もりの受付/);
     expect(website.separately).toMatch(/外部サービスとの連携/);
-    expect(website.includes).toEqual(homepage.includes);
     expect(JSON.stringify(website.includes)).not.toMatch(/予約|見積|連携/);
+    // 依頼例は架空の例として持つ
+    expect(website.examples?.map((example) => example.label)).toEqual([
+      "新規",
+      "改修",
+    ]);
+  });
+});
+
+describe("提供サービス（4 分野）", () => {
+  it("4 分野すべてが同じ項目（説明・対応例・該当メニュー）を持ち、メニューの id が実在する", () => {
+    expect(services.map((item) => item.titleJa)).toEqual([
+      "Web 制作・開発",
+      "AI 活用・業務自動化",
+      "レガシー環境のリプレイス",
+      "技術相談・品質の整備",
+    ]);
+    for (const service of services) {
+      expect(service.summary.length).toBeGreaterThan(0);
+      expect(service.points.length).toBeGreaterThan(0);
+      expect(service.menus.length).toBeGreaterThan(0);
+      for (const id of service.menus) expect(() => offerById(id)).not.toThrow();
+    }
   });
 
-  it("受付の仕組み作りは料金を決めず、お見積りとする", () => {
-    expect(intake.price).toMatch(/お見積り/);
-    expect(intake.price).not.toMatch(/¥|円/);
+  it("どのメニューも、いずれかの分野から案内される", () => {
+    const linked = new Set(services.flatMap((item) => item.menus));
+    for (const item of offers) expect(linked).toContain(item.id);
+  });
+
+  it("レガシー環境のリプレイスは、架空のメニューを作らず既存の機能追加・改修へ案内する", () => {
+    const legacy = services.find(
+      (item) => item.titleJa === "レガシー環境のリプレイス",
+    )!;
+    expect(legacy.menus).toEqual(["system"]);
   });
 });
 
 describe("/llms.txt と構造化データも同じデータから作る", () => {
-  it("/llms.txt に 6 メニューの名前・価格・料金へのリンクが入る", async () => {
+  it("/llms.txt に 7 メニューの名前・価格・リンクが入り、受付は数字なし", async () => {
     const { GET } = await import("@/app/llms.txt/route");
     const text = await GET().text();
     for (const item of offers) {
       expect(text).toContain(`[${item.name}](`);
-      expect(text).toContain(`): ${item.price}（`);
+      expect(text).toContain(`#${item.anchor})`);
+      expect(text).toContain(`): ${item.price}`);
     }
-    expect(text).toMatch(/#pricing\)/);
-    expect(text).toContain("受付の仕組み作り");
+    expect(text).not.toMatch(/undefined/);
+    const intakeLine = text
+      .split("\n")
+      .find((line) => line.includes("[予約・見積もりの受付の仕組み作り]"))!;
+    expect(intakeLine).toContain("個別見積もり（料金は、");
     expect(text).not.toContain("## パッケージ");
   });
 
-  it("構造化データの OfferCatalog は 6 件で、最低価格が料金表と一致する", async () => {
+  it("構造化データの OfferCatalog は 7 件で、受付だけ価格を持たない", async () => {
     const { homeGraph } = await import("@/lib/structured-data");
     const catalog = homeGraph()["@graph"].find(
       (node) => node["@type"] === "OfferCatalog",
@@ -79,6 +170,7 @@ describe("/llms.txt と構造化データも同じデータから作る", () => 
       url: string;
       itemListElement: {
         name: string;
+        url: string;
         priceSpecification?: { minPrice: number };
       }[];
     };
@@ -90,11 +182,13 @@ describe("/llms.txt と構造化データも同じデータから作る", () => 
       ]),
     ).toEqual([
       ["Web サイト制作", 60000],
+      ["予約・見積もりの受付の仕組み作り", undefined],
       ["LP 制作・更新", 150000],
       ["既存 Web システムの機能追加・改修", 40000],
       ["AI 業務自動化の試験導入（PoC）", 200000],
       ["スポット修正・調査", 10000],
       ["技術顧問", 50000],
     ]);
+    expect(catalog.itemListElement[0].url).toMatch(/#homepage$/);
   });
 });
