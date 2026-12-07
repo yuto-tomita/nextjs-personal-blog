@@ -1,6 +1,12 @@
 import { site } from "@/lib/site";
 import { assurances, services, workflow } from "@/lib/services";
-import { faqs, offerById, offers, type Offer } from "@/lib/pricing";
+import {
+  displayPrice,
+  faqs,
+  offerById,
+  offers,
+  type Offer,
+} from "@/lib/pricing";
 import { getWorksByCareer } from "@/lib/works";
 
 /**
@@ -16,9 +22,8 @@ function priceLine(item: Offer) {
     item.note,
     item.estimate,
   ].filter(Boolean);
-  return details.length > 0
-    ? `${item.price}（${details.join("・")}）`
-    : item.price;
+  const price = displayPrice(item);
+  return details.length > 0 ? `${price}（${details.join("・")}）` : price;
 }
 
 export function GET() {

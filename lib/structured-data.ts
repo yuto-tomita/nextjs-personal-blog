@@ -88,6 +88,7 @@ export function homeGraph() {
             ...(min !== undefined && {
               priceSpecification: {
                 "@type": "PriceSpecification",
+                ...(item.priceLabel && { name: item.priceLabel }),
                 priceCurrency: "JPY",
                 minPrice: min,
                 ...(item.price.startsWith("月") && { unitText: "MONTH" }),
