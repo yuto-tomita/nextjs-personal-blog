@@ -17,14 +17,14 @@ function Bullets({ items }: { items: readonly string[] }) {
   );
 }
 
-/** 提供サービスまわりのセクション一式（トップの 1 ページ内に並べる） */
+/** 提供サービスとメニュー・料金（トップの Hero の直後に並べる） */
 export function ServiceSections() {
   return (
     <>
       <Section
         id="service"
-        tone="dark"
-        no="03"
+        tone="gray"
+        no="01"
         label="Service"
         title="提供サービス"
         lead="Web サイトの制作や業務ツールの実装から、生成 AI を活用した業務の自動化、依頼・テスト・確認の流れづくりまで。分野ごとの対応例と、個別に頼めるメニューへのリンクをまとめています。"
@@ -86,8 +86,7 @@ export function ServiceSections() {
 
       <Section
         id="pricing"
-        tone="gray"
-        no="04"
+        no="02"
         label="Menu & Pricing"
         title="メニューと料金の目安"
         lead="個別に頼めるメニューと、期間・料金の目安です。実際の金額は、内容をお伺いしたうえでお見積りします。初回のご相談とお見積りは無料で、制作・調査の作業は有料です。"
@@ -202,8 +201,15 @@ export function ServiceSections() {
           ))}
         </ul>
       </Section>
+    </>
+  );
+}
 
-      <Section id="process" no="05" label="Process" title="進め方">
+/** 進め方・依頼の不安への回答・FAQ・スキル（トップのプロフィールと実績の後に並べる） */
+export function ProcessSections() {
+  return (
+    <>
+      <Section id="process" tone="gray" no="05" label="Process" title="進め方">
         <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {workflow.map((item) => (
             <li
@@ -222,7 +228,6 @@ export function ServiceSections() {
 
       <Section
         id="why"
-        tone="gray"
         no="06"
         label="Why Me"
         title="個人に依頼して大丈夫？"
@@ -249,7 +254,7 @@ export function ServiceSections() {
         </MoreLinks>
       </Section>
 
-      <Section id="faq" no="07" label="FAQ" title="よくある質問">
+      <Section id="faq" tone="gray" no="07" label="FAQ" title="よくある質問">
         <div className="grid gap-3">
           {faqs.map((faq) => (
             <details
@@ -281,13 +286,7 @@ export function ServiceSections() {
         </div>
       </Section>
 
-      <Section
-        id="skills"
-        tone="gray"
-        no="08"
-        label="Skills"
-        title="技術スタック"
-      >
+      <Section id="skills" no="08" label="Skills" title="技術スタック">
         <dl className="divide-y divide-line rounded-lg border border-line bg-card px-6 md:px-8">
           {stack.map((row) => (
             <div
