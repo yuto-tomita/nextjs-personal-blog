@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { offerById, offers } from "@/lib/pricing";
+import { displayPrice, offerById, offers } from "@/lib/pricing";
 import { inquiryTypes } from "@/lib/inquiry";
 import { services } from "@/lib/services";
 
-/** main（変更前）に掲載していた 6 メニュー。名前・価格・期間・目安は 1 文字も変えない */
+/** 料金のある 6 メニュー。名前・価格・期間・目安は 1 文字も変えない（Web サイト制作の目安だけ 2026-12 に「2〜3ページ程度」へ変更） */
 const PRICED = [
-  ["website", "Web サイト制作", "¥6万〜", "1〜2か月", "5〜10ページ程度"],
+  ["website", "Web サイト制作", "¥6万〜", "1〜2か月", "2〜3ページ程度"],
   [
     "lp",
     "LP 制作・更新",
@@ -116,6 +116,32 @@ describe("メニューと料金の目安（個別に頼めるメニューの正�
   });
 });
 
+describe("Web サイト制作のモニター価格", () => {
+  it("価格は ¥6万〜 のまま「モニター価格」と表示し、個別見積もりの補足がある", () => {
+    const website = offerById("website");
+    expect(website.price).toBe("¥6万〜");
+    expect(website.priceLabel).toBe("モニター価格");
+    expect(displayPrice(website)).toBe("モニター価格 ¥6万〜");
+    expect(website.note).toBe("2〜3ページ程度");
+    expect(website.estimate).toBe(
+      "ページ数や機能によって、個別にお見積りします。",
+    );
+  });
+
+  it("元の価格・値引き・期限・募集枠・モニターの条件は載せない", () => {
+    const text = JSON.stringify(offerById("website"));
+    expect(text).not.toMatch(
+      /15万|150,?000|割引|%OFF|％|通常価格|期限|までに|\d+月\d+日|先着|名様|枠|限定|条件|義務|アンケート|レビュー/,
+    );
+  });
+
+  it("モニター価格は Web サイト制作だけ（他のメニューの価格・範囲は変えない）", () => {
+    expect(
+      offers.filter((item) => item.priceLabel).map((item) => item.id),
+    ).toEqual(["website"]);
+  });
+});
+
 describe("提供サービス（4 分野）", () => {
   it("4 分野すべてが同じ項目（説明・対応例・該当メニュー）を持ち、メニューの id が実在する", () => {
     expect(services.map((item) => item.titleJa)).toEqual([
@@ -152,13 +178,16 @@ describe("/llms.txt と構造化データも同じデータから作る", () => 
     for (const item of offers) {
       expect(text).toContain(`[${item.name}](`);
       expect(text).toContain(`#${item.anchor})`);
-      expect(text).toContain(`): ${item.price}`);
+      expect(text).toContain(`): ${displayPrice(item)}`);
     }
     expect(text).not.toMatch(/undefined/);
     const intakeLine = text
       .split("\n")
       .find((line) => line.includes("[予約・見積もりの受付の仕組み作り]"))!;
     expect(intakeLine).toContain("個別見積もり（料金は、");
+    expect(text).toContain(
+      "[Web サイト制作](https://devanect.com/#homepage): モニター価格 ¥6万〜（期間の目安 1〜2か月・2〜3ページ程度・ページ数や機能によって、個別にお見積りします。）",
+    );
     expect(text).not.toContain("## パッケージ");
   });
 
@@ -190,5 +219,10 @@ describe("/llms.txt と構造化データも同じデータから作る", () => 
       ["技術顧問", 50000],
     ]);
     expect(catalog.itemListElement[0].url).toMatch(/#homepage$/);
+    // モニター価格であることも構造化データに書く（数値は 60000 のまま）
+    expect(
+      (catalog.itemListElement[0].priceSpecification as { name?: string })
+        ?.name,
+    ).toBe("モニター価格");
   });
 });

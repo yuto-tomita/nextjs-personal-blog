@@ -2,7 +2,7 @@ import { Section } from "./section";
 import { ButtonLink, MoreLinks } from "./more-link";
 import { PackageCta } from "./contact/package-cta";
 import { assurances, services, stack, workflow } from "@/lib/services";
-import { faqs, offerById, offers } from "@/lib/pricing";
+import { displayPrice, faqs, offerById, offers } from "@/lib/pricing";
 
 function Bullets({ items }: { items: readonly string[] }) {
   return (
@@ -62,7 +62,7 @@ export function ServiceSections() {
                         >
                           <span className="font-bold">{offer.name}</span>
                           <span className="shrink-0 text-sub tabular-nums">
-                            {offer.price}
+                            {displayPrice(offer)}
                           </span>
                         </a>
                       </li>
@@ -112,6 +112,11 @@ export function ServiceSections() {
               )}
 
               <div className="mt-6 border-y border-line py-5">
+                {item.priceLabel && (
+                  <p className="mb-2 inline-block rounded-full border border-ink px-3 text-xs leading-6 font-bold">
+                    {item.priceLabel}
+                  </p>
+                )}
                 <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
                   <p className="text-3xl font-bold tabular-nums">
                     {item.price}

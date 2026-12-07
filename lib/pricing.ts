@@ -25,6 +25,8 @@ export type Offer = {
   inquiryType: InquiryType;
   /** 「¥6万〜」など。料金を決めていないものは「個別見積もり」 */
   price: string;
+  /** 価格の種類（「モニター価格」など）。あるときだけ価格の前に表示する。期限・枠・条件は持たせない */
+  priceLabel?: string;
   period?: string;
   /** 料金の目安の前提（ページ数・範囲など） */
   note?: string;
@@ -50,8 +52,10 @@ export const offers: readonly Offer[] = [
     subtitle: "会社・店舗のホームページの新規制作・改修",
     inquiryType: "ホームページ制作・改修",
     price: "¥6万〜",
+    priceLabel: "モニター価格",
     period: "1〜2か月",
-    note: "5〜10ページ程度",
+    note: "2〜3ページ程度",
+    estimate: "ページ数や機能によって、個別にお見積りします。",
     summary:
       "会社や店舗の顔になるホームページを、新規制作・既存サイトの改修のどちらでもお引き受けします。",
     examples: [
@@ -193,6 +197,11 @@ export const offers: readonly Offer[] = [
       "社内に技術的な判断を相談できる人がおらず、月単位で継続して相談したい方に。",
   },
 ];
+
+/** 画面の一覧や /llms.txt に出す価格（「モニター価格 ¥6万〜」など） */
+export function displayPrice(offer: Offer) {
+  return offer.priceLabel ? `${offer.priceLabel} ${offer.price}` : offer.price;
+}
 
 /** id からメニューを引く（提供サービスのリンク用。存在しない id はビルド時にエラーにする） */
 export function offerById(id: string): Offer {
