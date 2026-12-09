@@ -38,7 +38,7 @@ export default function Home() {
         />
         <div className="container-x md:py-8">
           <p className="text-label font-bold tracking-[0.08em] text-sub uppercase">
-            {site.nameJa} / {site.name} — {site.jobTitle}
+            {site.jobTitle}
           </p>
           <h1 className="mt-6 text-[clamp(1.75rem,6vw,4.25rem)] leading-[1.3] font-bold tracking-[0.02em]">
             今の仕事の流れに合わせて、
