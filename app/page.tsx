@@ -52,9 +52,9 @@ export default function Home() {
             {site.nameJa} / {site.name} — {site.jobTitle}
           </p>
           <h1 className="mt-6 text-[clamp(1.75rem,6vw,4.25rem)] leading-[1.3] font-bold tracking-[0.02em]">
-            社内にエンジニアがいない会社の、
+            流行りの技術より、
             <br className="hidden sm:block" />
-            技術担当になります。
+            御社の業務に合うやり方を。
           </h1>
           <p className="mt-8 max-w-[46rem] text-base leading-[1.9] md:mt-10 md:text-lg">
             事業会社で企画から運用保守まで担ってきた経験をもとに、御社の業務に合う仕組みを作り、使い続けられるように支えます。
