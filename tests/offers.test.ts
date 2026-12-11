@@ -227,8 +227,8 @@ describe("/llms.txt と構造化データも同じデータから作る", () => 
 });
 
 describe("実装したことのないメニューは載せない", () => {
-  it("社内文書の AI 検索の本導入はメニュー・フォームの一覧に出さない", () => {
+  it("社内文書の AI 検索はメニュー・フォームの一覧・サービス紹介に出さない", () => {
     expect(offers.map((item) => item.id)).not.toContain("ai-search");
-    expect(JSON.stringify({ offers, inquiryTypes })).not.toMatch(/AI 検索/);
+    expect(JSON.stringify({ offers, inquiryTypes, services })).not.toMatch(/AI 検索/);
   });
 });
