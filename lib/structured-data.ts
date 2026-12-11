@@ -4,7 +4,7 @@
  */
 import { site } from "./site";
 import { services, stack } from "./services";
-import { faqs, offers } from "./pricing";
+import { faqs, offers, tierLabels } from "./pricing";
 import type { Work } from "./works";
 import type { Guide } from "./guides";
 
@@ -16,10 +16,12 @@ export function toJsonLd(data: object) {
   return JSON.stringify(data).replace(/</g, "\\u003c");
 }
 
-/** "¥15万〜" / "月 ¥5万〜" → 150000 / 50000（円） */
+/** "¥15万〜" / "月 ¥5万〜" / "¥15,000" → 150000 / 50000 / 15000（円） */
 function minPriceYen(price: string) {
-  const match = price.match(/¥\s*([\d.]+)\s*万/);
-  return match ? Math.round(Number(match[1]) * 10_000) : undefined;
+  const man = price.match(/¥\s*([\d.]+)\s*万/);
+  if (man) return Math.round(Number(man[1]) * 10_000);
+  const yen = price.match(/¥\s*([\d,]+)(?![\d,]*\s*万)/);
+  return yen ? Number(yen[1].replace(/,/g, "")) : undefined;
 }
 
 function person() {
@@ -67,6 +69,7 @@ export function homeGraph() {
         "@type": "Service",
         "@id": `${site.url}/#service-${service.no}`,
         name: service.titleJa,
+        category: tierLabels[service.tier],
         description: service.summary,
         provider: { "@id": PERSON_ID },
         areaServed: { "@type": "Country", name: "日本" },

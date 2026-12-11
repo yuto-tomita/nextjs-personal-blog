@@ -16,17 +16,38 @@ describe("提供サービスとメニューの DOM", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it("旧リンク #service #pricing #packages #homepage #intake の着地先がある", () => {
+  it("旧リンク #service #pricing #packages #homepage #offer-system の着地先がある", () => {
     const dom = render();
-    for (const id of ["service", "pricing", "packages", "homepage", "intake"]) {
+    for (const id of [
+      "service",
+      "pricing",
+      "packages",
+      "homepage",
+      "offer-system",
+    ]) {
       expect(dom.querySelector(`#${id}`), id).not.toBeNull();
     }
     expect(dom.querySelector("#homepage h3")?.textContent).toBe(
       "Web サイト制作",
     );
-    expect(dom.querySelector("#intake h3")?.textContent).toBe(
-      "予約・見積もりの受付の仕組み作り",
+    expect(dom.querySelector("#offer-system h3")?.textContent).toBe(
+      "既存システムの改修・モダン化",
     );
+  });
+
+  it("メニューのカードは、段（主なサービス・導入後の運用・小さく始める）の順に並ぶ", () => {
+    const tiers = [...render().querySelectorAll("#packages > li")].map(
+      (card) => card.querySelector("p")?.textContent,
+    );
+    expect(tiers).toEqual([
+      "主なサービス",
+      "主なサービス",
+      "主なサービス",
+      "導入後の運用",
+      "小さく始める",
+      "小さく始める",
+      "小さく始める",
+    ]);
   });
 
   it("ページ内リンク（トップの別セクション #contact・#works 以外）はすべて着地先がある", () => {

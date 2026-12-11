@@ -134,14 +134,14 @@ describe("sendInquiry（Resend 経由）", () => {
     expect(result.status).toBe("success");
   });
 
-  it("新しい種類（受付の仕組み作り）も受け付ける", async () => {
+  it("新しい種類（既存システムの現状診断）も受け付ける", async () => {
     const result = await sendInquiry(
       initial,
-      form({ ...VALID, type: "受付の仕組み作り" }),
+      form({ ...VALID, type: "既存システムの現状診断" }),
     );
     expect(result.status).toBe("success");
     expect(JSON.parse(fetchMock.mock.calls[0][1].body).subject).toBe(
-      "【サイトからのご相談】受付の仕組み作り",
+      "【サイトからのご相談】既存システムの現状診断",
     );
   });
 

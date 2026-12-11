@@ -2,7 +2,14 @@ import { Section } from "./section";
 import { ButtonLink, MoreLinks } from "./more-link";
 import { PackageCta } from "./contact/package-cta";
 import { assurances, services, stack, workflow } from "@/lib/services";
-import { displayPrice, faqs, offerById, offers } from "@/lib/pricing";
+import {
+  displayPrice,
+  faqs,
+  offerById,
+  offers,
+  tierLabels,
+  type Tier,
+} from "@/lib/pricing";
 
 function Bullets({ items }: { items: readonly string[] }) {
   return (
@@ -17,6 +24,19 @@ function Bullets({ items }: { items: readonly string[] }) {
   );
 }
 
+/** メニューの段（主なサービス・導入後の運用・小さく始める）。主なサービスだけ塗りで目立たせる */
+function TierBadge({ tier }: { tier: Tier }) {
+  return (
+    <p
+      className={`w-fit rounded-full px-3 text-xs leading-6 font-bold ${
+        tier === "core" ? "bg-ink text-paper" : "border border-line text-sub"
+      }`}
+    >
+      {tierLabels[tier]}
+    </p>
+  );
+}
+
 /** 提供サービスとメニュー・料金（トップの Hero の直後に並べる） */
 export function ServiceSections() {
   return (
@@ -27,7 +47,7 @@ export function ServiceSections() {
         no="01"
         label="Service"
         title="提供サービス"
-        lead="Web サイトの制作や業務ツールの実装から、生成 AI を活用した業務の自動化、依頼・テスト・確認の流れづくりまで。分野ごとの対応例と、個別に頼めるメニューへのリンクをまとめています。"
+        lead="社内に技術者がいない会社のために、主に「AI の導入」と「既存システムの改善」をお引き受けしています。導入後の保守と、小さく始められるメニューもご用意しています。"
       >
         <ol className="grid gap-3 md:grid-cols-2">
           {services.map((service) => (
@@ -35,7 +55,8 @@ export function ServiceSections() {
               key={service.no}
               className="flex flex-col rounded-lg border border-line bg-card p-6 md:p-8"
             >
-              <p className="flex gap-3 text-label font-bold tracking-[0.08em] text-sub uppercase">
+              <TierBadge tier={service.tier} />
+              <p className="mt-4 flex gap-3 text-label font-bold tracking-[0.08em] text-sub uppercase">
                 <span className="tabular-nums">{service.no}</span>
                 {service.title}
               </p>
@@ -89,7 +110,7 @@ export function ServiceSections() {
         no="02"
         label="Menu & Pricing"
         title="メニューと料金の目安"
-        lead="個別に頼めるメニューと、期間・料金の目安です。実際の金額は、内容をお伺いしたうえでお見積りします。初回のご相談とお見積りは無料で、制作・調査の作業は有料です。"
+        lead="主なサービス・導入後の運用・小さく始めるメニューの順に、料金の目安をまとめています。実際の金額は、内容をお伺いしたうえでお見積りします。初回のご相談とお見積りは無料で、制作・調査の作業は有料です。"
       >
         {/* 旧「パッケージ」へのリンク（/#packages）もここに着くようにする */}
         {/*
@@ -104,12 +125,13 @@ export function ServiceSections() {
           {offers.map((item) => (
             <li
               key={item.id}
-              // 旧リンク（/#homepage・/#intake）はこのカードに着く
+              // 旧リンク（/#homepage・/#offer-system）はこのカードに着く
               id={item.anchor}
               className="flex scroll-mt-16 flex-col rounded-lg border border-line bg-card p-6 md:p-10 lg:row-span-5 lg:mb-3 lg:grid lg:grid-rows-subgrid lg:gap-y-0"
             >
               <div>
-                <p className="text-label font-bold tracking-[0.08em] text-sub uppercase">
+                <TierBadge tier={item.tier} />
+                <p className="mt-4 text-label font-bold tracking-[0.08em] text-sub uppercase">
                   {item.label}
                 </p>
                 <h3 className="mt-3 text-2xl font-bold tracking-[0.02em]">

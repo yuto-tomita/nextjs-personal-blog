@@ -5,8 +5,10 @@ import {
   faqs,
   offerById,
   offers,
+  tierLabels,
   type Offer,
 } from "@/lib/pricing";
+import { caseStudies } from "@/lib/case-studies";
 import { getWorksByCareer } from "@/lib/works";
 
 /**
@@ -33,7 +35,7 @@ export function GET() {
     "",
     `> ${site.description}`,
     "",
-    "個人で Web 制作・開発、生成 AI を活用した業務自動化、技術相談を受けているエンジニアのサイトです。料金は目安で、ご依頼内容をお伺いしたうえでお見積りします。",
+    "社内に技術者がいない会社のために、AI の導入と既存システムの改善を、企画から運用保守までお引き受けしているエンジニアのサイトです。料金は目安で、ご依頼内容をお伺いしたうえでお見積りします。",
     "",
     "## 経歴",
     "",
@@ -44,7 +46,7 @@ export function GET() {
     "## 提供サービス",
     "",
     ...services.flatMap((item) => [
-      `- [${item.titleJa}](${url("#service")}): ${item.summary}`,
+      `- [${item.titleJa}](${url("#service")})（${tierLabels[item.tier]}）: ${item.summary}`,
       `  - 該当するメニュー: ${item.menus.map((id) => offerById(id).name).join("、")}（あてはまらない場合も個別にご相談いただけます）`,
     ]),
     "",
@@ -54,6 +56,7 @@ export function GET() {
     "",
     ...offers.flatMap((item) => [
       `- [${item.name}](${url(`#${item.anchor}`)}): ${priceLine(item)}。${item.summary}`,
+      `  - 区分: ${tierLabels[item.tier]}`,
       ...(item.subtitle ? [`  - 内容: ${item.subtitle}`] : []),
       `  - こんな方に: ${item.forWhom}`,
       `  - ${item.includesLabel ?? "含まれるもの"}: ${item.includes.join("、")}`,
@@ -70,6 +73,15 @@ export function GET() {
     "## 個人に依頼して大丈夫？",
     "",
     ...assurances.map((item) => `- ${item.title}: ${item.body}`),
+    "",
+    "## 主な実績",
+    "",
+    ...caseStudies.flatMap((item) => [
+      `- ${item.title}（${item.context}）`,
+      `  - 課題: ${item.challenge}`,
+      `  - やったこと: ${item.approach}`,
+      ...(item.result ? [`  - 結果: ${item.result}`] : []),
+    ]),
     "",
     "## 実績",
     "",
