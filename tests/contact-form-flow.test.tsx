@@ -154,7 +154,7 @@ describe("送信", () => {
     }));
     await act(async () => {
       window.dispatchEvent(
-        new CustomEvent(SELECT_INQUIRY_EVENT, { detail: "社内文書の AI 検索" }),
+        new CustomEvent(SELECT_INQUIRY_EVENT, { detail: "既存システムの現状診断" }),
       );
     });
     type("name", "山田");
@@ -165,7 +165,7 @@ describe("送信", () => {
     expect($<HTMLTextAreaElement>("#message").value).toBe(
       "写真付きで見積もりを受けたい",
     );
-    expect(select().value).toBe("社内文書の AI 検索");
+    expect(select().value).toBe("既存システムの現状診断");
     expect($<HTMLInputElement>("#email").getAttribute("aria-invalid")).toBe(
       "true",
     );

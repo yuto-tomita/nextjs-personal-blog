@@ -78,27 +78,6 @@ export const offers: readonly Offer[] = [
       "同じ作業を毎日・毎週くり返していて、まず小さく自動化できるかを試したい方に。",
   },
   {
-    id: "ai-search",
-    tier: "core",
-    anchor: "offer-ai-search",
-    label: "AI Document Search",
-    name: "社内文書の AI 検索の本導入",
-    inquiryType: "社内文書の AI 検索",
-    price: "¥80万〜",
-    note: "対象の文書の量・種類によって変わります",
-    summary:
-      "社内の規程やマニュアルを、生成 AI に質問して探せる仕組みを導入します。回答の根拠になった文書を画面で確かめられる形にし、社内で毎日使えるところまで整えます。",
-    includes: [
-      "対象の文書・使う人・使う場面の整理",
-      "既存の生成 AI サービスを使った検索・回答の仕組みの構築",
-      "回答の根拠になった文書（出典）の表示",
-      "業務に詳しい方と作る確認表での、回答の品質の確認",
-      "社内で使い始めるまでのサポート",
-    ],
-    forWhom:
-      "社内の規程やマニュアルを探す時間や、同じ問い合わせへの対応を減らしたい方に。",
-  },
-  {
     id: "diagnosis",
     tier: "core",
     anchor: "offer-diagnosis",

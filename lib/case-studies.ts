@@ -31,7 +31,7 @@ export const caseStudies: readonly CaseStudy[] = [
     approach:
       "生成 AI の API を業務システムにつなぎ、検索機能や回答の出典表示を開発・改善しました。業務に詳しい担当者から期待する回答を集め、AI の回答を確かめるための確認表（回帰テスト用のデータ）に整理しました。",
     // TODO(公開前に確認): 利用者数・検索にかかる時間の短縮・回答の正答率など、出せる結果を本人が足す
-    menus: ["ai-search"],
+    menus: ["ai"],
   },
   {
     id: "matching-rearchitecture",

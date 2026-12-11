@@ -13,7 +13,6 @@ import { services } from "@/lib/services";
  */
 const MENUS = [
   ["ai", "core", "AI 業務自動化の試作（PoC）", "¥30万〜", "2〜4週間"],
-  ["ai-search", "core", "社内文書の AI 検索の本導入", "¥80万〜", undefined],
   ["diagnosis", "core", "既存システムの現状診断レポート", "¥10万", undefined],
   [
     "modernization",
@@ -69,7 +68,7 @@ describe("メニューと料金の目安（個別に頼めるメニューの正�
     for (const item of offers) expect(inquiryTypes).toContain(item.inquiryType);
   });
 
-  it("フォームの種類は、メニューの順に 8 つと「その他」", () => {
+  it("フォームの種類は、メニューの順に 7 つと「その他」", () => {
     expect(inquiryTypes).toEqual([
       ...offers.map((item) => item.inquiryType),
       "その他・まだ決まっていない",
@@ -208,7 +207,6 @@ describe("/llms.txt と構造化データも同じデータから作る", () => 
       ]),
     ).toEqual([
       ["AI 業務自動化の試作（PoC）", 300000],
-      ["社内文書の AI 検索の本導入", 800000],
       ["既存システムの現状診断レポート", 100000],
       ["既存システムの改修・モダン化", undefined],
       ["月額の保守・改善", 30000],
@@ -225,5 +223,12 @@ describe("/llms.txt と構造化データも同じデータから作る", () => 
     expect(byName("Web サイト制作").priceSpecification?.name).toBe(
       "モニター価格（先着 3 社）",
     );
+  });
+});
+
+describe("実装したことのないメニューは載せない", () => {
+  it("社内文書の AI 検索の本導入はメニュー・フォームの一覧に出さない", () => {
+    expect(offers.map((item) => item.id)).not.toContain("ai-search");
+    expect(JSON.stringify({ offers, inquiryTypes })).not.toMatch(/AI 検索/);
   });
 });

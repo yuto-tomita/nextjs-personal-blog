@@ -29,7 +29,7 @@ export const services: readonly {
       "回答の根拠になった文書（出典）の表示と、回答の品質の確認",
       "スプレッドシート・Slack など、今お使いのツールとの連携",
     ],
-    menus: ["ai", "ai-search"],
+    menus: ["ai"],
   },
   {
     no: "02",
