@@ -48,10 +48,7 @@ export default function Home() {
           className="absolute inset-0 -z-10 bg-linear-to-b from-white/90 via-white/75 to-white/35 md:bg-linear-to-r md:from-white/85 md:via-white/55 md:to-white/0"
         />
         <div className="container-x md:py-8">
-          <p className="text-label font-bold tracking-[0.08em] text-sub uppercase">
-            {site.nameJa} / {site.name} — {site.jobTitle}
-          </p>
-          <h1 className="mt-6 text-[clamp(1.75rem,6vw,4.25rem)] leading-[1.3] font-bold tracking-[0.02em]">
+          <h1 className="text-[clamp(1.75rem,6vw,4.25rem)] leading-[1.3] font-bold tracking-[0.02em]">
             流行りの技術より、
             <br className="hidden sm:block" />
             御社の業務に合うやり方を。
