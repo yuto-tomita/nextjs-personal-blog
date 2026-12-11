@@ -56,10 +56,6 @@ export default function Home() {
           <p className="mt-8 max-w-[46rem] text-base leading-[1.9] md:mt-10 md:text-lg">
             事業会社で企画から運用保守まで担ってきた経験をもとに、御社の業務に合う仕組みを作り、使い続けられるように支えます。
           </p>
-          <p className="mt-4 max-w-[46rem] text-sm leading-relaxed text-sub md:text-base">
-            社内にエンジニアがいない会社の、AI
-            の導入と既存システムの改善をお手伝いしています。
-          </p>
           <MoreLinks>
             <ButtonLink href="#contact" variant="solid">
               無料で相談する
