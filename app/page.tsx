@@ -52,13 +52,12 @@ export default function Home() {
             {site.nameJa} / {site.name} — {site.jobTitle}
           </p>
           <h1 className="mt-6 text-[clamp(1.75rem,6vw,4.25rem)] leading-[1.3] font-bold tracking-[0.02em]">
-            AI と業務システムを、
+            社内にエンジニアがいない会社の、
             <br className="hidden sm:block" />
-            試作で終わらせず「毎日使える」ところまで。
+            技術担当になります。
           </h1>
           <p className="mt-8 max-w-[46rem] text-base leading-[1.9] md:mt-10 md:text-lg">
-            エンジニア歴 7
-            年、事業会社ではテックリードも担当。要件の整理から開発、運用まで、相談を受けた本人が一人で担当します。
+            事業会社で企画から運用保守まで担ってきた経験をもとに、御社の業務に合う仕組みを作り、使い続けられるように支えます。
           </p>
           <p className="mt-4 max-w-[46rem] text-sm leading-relaxed text-sub md:text-base">
             社内にエンジニアがいない会社の、AI
