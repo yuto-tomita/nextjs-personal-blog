@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Section } from "./_components/section";
 import { WorkList } from "./_components/work-list";
+import { CaseStudyList } from "./_components/case-study-list";
 import { ButtonLink, MoreLinks } from "./_components/more-link";
 import {
   ProcessSections,
@@ -9,6 +10,7 @@ import {
 } from "./_components/service-sections";
 import { ContactForm } from "./_components/contact/contact-form";
 import { getWorksByCareer } from "@/lib/works";
+import { caseStudies } from "@/lib/case-studies";
 import { site } from "@/lib/site";
 import { homeGraph, toJsonLd } from "@/lib/structured-data";
 
@@ -21,7 +23,16 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
-  const worksByCareer = getWorksByCareer();
+  // 主な実績（課題 → やったこと → 結果）に出したものは「その他の実績」に重ねて出さない
+  const featured = new Set(
+    caseStudies.flatMap((item) => (item.workSlug ? [item.workSlug] : [])),
+  );
+  const otherWorksByCareer = getWorksByCareer()
+    .map(({ career, works }) => ({
+      career,
+      works: works.filter((work) => !featured.has(work.slug)),
+    }))
+    .filter((group) => group.works.length > 0);
 
   return (
     <>
@@ -41,12 +52,17 @@ export default function Home() {
             {site.nameJa} / {site.name} — {site.jobTitle}
           </p>
           <h1 className="mt-6 text-[clamp(1.75rem,6vw,4.25rem)] leading-[1.3] font-bold tracking-[0.02em]">
-            今の仕事の流れに合わせて、
+            AI と業務システムを、
             <br className="hidden sm:block" />
-            必要な仕組みを作ります。
+            試作で終わらせず「毎日使える」ところまで。
           </h1>
           <p className="mt-8 max-w-[46rem] text-base leading-[1.9] md:mt-10 md:text-lg">
-            ホームページの新規制作や改修、手作業の自動化まで。何を作るか決まっていなくても、今困っていることからご相談いただけます。
+            エンジニア歴 7
+            年、事業会社ではテックリードも担当。要件の整理から開発、運用まで、相談を受けた本人が一人で担当します。
+          </p>
+          <p className="mt-4 max-w-[46rem] text-sm leading-relaxed text-sub md:text-base">
+            社内にエンジニアがいない会社の、AI
+            の導入と既存システムの改善をお手伝いしています。
           </p>
           <MoreLinks>
             <ButtonLink href="#contact" variant="solid">
@@ -110,8 +126,8 @@ export default function Home() {
                 を活用した業務改善に取り組んでいます。機能を実装するだけでなく、事業や現場の課題を理解し、課題の特定から解決策の設計・実装・運用まで一貫して取り組むことを大切にしています。
               </p>
               <p>
-                また、個人事業主としても Web システム開発や AI
-                を活用した業務効率化に携わっています。
+                また、個人事業主として、社内にエンジニアがいない会社の AI
+                の導入や業務システムの改善に携わっています。
               </p>
             </div>
           </div>
@@ -137,10 +153,13 @@ export default function Home() {
         no="04"
         label="Works"
         title="実績"
-        lead="これまでに携わってきたプロジェクトを、経歴ごとにまとめています。担当範囲や工夫した点は、各プロジェクトの詳細をご覧ください。"
+        lead="主なサービスにつながる 3 件を、課題・やったこと・結果の順にまとめています。そのほかの実績は、経歴ごとに下に並べています。"
       >
-        <div className="grid gap-12 md:gap-16">
-          {worksByCareer.map(({ career, works }, index) => (
+        <CaseStudyList />
+
+        <h3 className="mt-16 text-xl font-bold md:mt-20">その他の実績</h3>
+        <div className="mt-8 grid gap-12 md:gap-16">
+          {otherWorksByCareer.map(({ career, works }, index) => (
             <section
               key={career.org}
               aria-labelledby={`career-${index}`}
@@ -148,12 +167,12 @@ export default function Home() {
             >
               <header>
                 <p className="text-sm text-sub tabular-nums">{career.period}</p>
-                <h3
+                <h4
                   id={`career-${index}`}
                   className="mt-2 text-lg leading-snug font-bold md:text-xl"
                 >
                   {career.org}
-                </h3>
+                </h4>
                 <p className="mt-2 text-sm text-sub">{career.role}</p>
               </header>
               <WorkList works={works} />

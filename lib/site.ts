@@ -1,9 +1,9 @@
 export const site = {
   name: "Yuto Tomita",
   nameJa: "冨田 優斗",
-  title: "冨田 優斗 / Yuto Tomita — 課題解決をサポートするエンジニア",
+  title: "冨田 優斗 / Yuto Tomita — AI と業務システムを、毎日使えるところまで",
   description:
-    "課題解決をサポートするエンジニア 冨田優斗のサイト。ユーザーの解決したい課題を解くためのサポートを行います。Web サイトの制作や業務ツールの実装、生成 AI を活用した業務の自動化までご相談いただけます。",
+    "社内に技術者がいない会社のために、AI と業務システムを試作で終わらせず、毎日使えるところまで作るエンジニア 冨田優斗のサイト。AI 業務自動化の試作、社内文書の AI 検索、既存システムの診断・モダン化、月額の保守まで、相談を受けた本人が一人で担当します。",
   /** canonical・OGP・sitemap・構造化データに使う本番 URL（SITE_URL で上書きできる） */
   url: (process.env.SITE_URL || "https://devanect.com").replace(/\/$/, ""),
   sns: [
