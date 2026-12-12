@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { getAllWorks } from "@/lib/works";
 import { getAllGuides } from "@/lib/guides";
 import { site } from "@/lib/site";
+import { servicePath, services } from "@/lib/services";
 import { isAnalyticsEnabled } from "@/lib/analytics";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -12,6 +13,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ].map((path) => ({
     url: `${site.url}${path}`,
   }));
+  const servicePages = services.map((service) => ({
+    url: `${site.url}${servicePath(service)}`,
+  }));
   const works = getAllWorks().map((work) => ({
     url: `${site.url}/works/${work.slug}`,
   }));
@@ -19,5 +23,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: `${site.url}/guides/${guide.slug}`,
     lastModified: guide.updated ?? guide.published,
   }));
-  return [...pages, ...works, ...guides];
+  return [...pages, ...servicePages, ...works, ...guides];
 }

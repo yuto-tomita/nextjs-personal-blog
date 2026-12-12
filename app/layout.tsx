@@ -5,6 +5,7 @@ import { Footer } from "./_components/footer";
 import { Analytics } from "./_components/analytics/analytics";
 import { getAllGuides } from "@/lib/guides";
 import { getAllWorks } from "@/lib/works";
+import { servicePath, services } from "@/lib/services";
 import { site } from "@/lib/site";
 import { pageMetadata } from "@/lib/metadata";
 import { siteGraph, toJsonLd } from "@/lib/structured-data";
@@ -37,6 +38,7 @@ function knownPaths() {
     "/guides",
     "/privacy",
     ...getAllGuides().map((guide) => `/guides/${guide.slug}`),
+    ...services.map(servicePath),
     ...getAllWorks().map((work) => `/works/${work.slug}`),
   ];
 }
