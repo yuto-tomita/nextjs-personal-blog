@@ -38,7 +38,7 @@ export default function Home() {
         />
         <div className="container-x md:py-8">
           <p className="text-label font-bold tracking-[0.08em] text-sub uppercase">
-            {site.nameJa} / {site.name} — {site.jobTitle}
+            中小企業向け 生成 AI の業務自動化・Web 制作 / {site.nameJa}
           </p>
           <h1 className="mt-6 text-[clamp(1.75rem,6vw,4.25rem)] leading-[1.3] font-bold tracking-[0.02em]">
             今の仕事の流れに合わせて、
@@ -82,7 +82,6 @@ export default function Home() {
               fill
               sizes="(min-width: 768px) 30vw, 100vw"
               className="object-cover"
-              priority
               // 最適化版（/_next/image）ではなく /profile.jpg をそのまま使い、検索に出さないヘッダーを確実に付ける
               unoptimized
             />

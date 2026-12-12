@@ -49,7 +49,9 @@ export function siteGraph() {
         "@type": "WebSite",
         "@id": WEBSITE_ID,
         url: site.url,
-        name: site.title,
+        // サイト名は og:site_name・title の末尾と同じ表記にそろえる（Google のサイト名の推奨）
+        name: site.name,
+        alternateName: site.nameJa,
         description: site.description,
         inLanguage: "ja",
         publisher: { "@id": PERSON_ID },

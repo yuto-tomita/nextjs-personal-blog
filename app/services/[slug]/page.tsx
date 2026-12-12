@@ -39,8 +39,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const service = serviceBySlug((await params).slug);
   if (!service) return {};
   return pageMetadata({
-    title: service.titleJa,
-    description: service.lead,
+    title: service.metaTitle,
+    description: service.metaDescription,
     path: servicePath(service),
   });
 }

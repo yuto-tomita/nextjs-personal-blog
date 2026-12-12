@@ -54,6 +54,8 @@ const nextConfig: NextConfig = {
       { source: "/resume", destination: "/#works", permanent: true },
       { source: "/works", destination: "/#works", permanent: true },
       { source: "/service", destination: "/#service", permanent: true },
+      // 詳細ページは /services/[slug]。一覧ページは無いので、トップの提供サービスへ
+      { source: "/services", destination: "/#service", permanent: true },
       { source: "/contact", destination: "/#contact", permanent: true },
       { source: "/resume/:slug", destination: "/works/:slug", permanent: true },
       // Blog はリニューアルで非公開化（記事の Markdown は _posts に保持）

@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
+import { serviceBySlug } from "./services";
 
 const GUIDES_DIR = path.join(process.cwd(), "_posts", "guides");
 
@@ -17,6 +18,8 @@ export type Guide = {
   published: string;
   /** 更新日（YYYY-MM-DD）。更新していなければ undefined */
   updated?: string;
+  /** 関連する提供サービス（lib/services.ts の slug）。記事末尾から詳細ページへリンクする */
+  service?: string;
   content: string;
 };
 
@@ -65,12 +68,21 @@ function parseGuide(file: string): Guide {
     throw new Error(`${file}: updated は published 以降の日付にしてください`);
   }
 
+  const service =
+    data.service === undefined ? undefined : String(data.service).trim();
+  if (service !== undefined && !serviceBySlug(service)) {
+    throw new Error(
+      `${file}: service "${service}" は lib/services.ts にありません`,
+    );
+  }
+
   return {
     slug: file.replace(/\.md$/, ""),
     title,
     description,
     published,
     updated,
+    service,
     content,
   };
 }

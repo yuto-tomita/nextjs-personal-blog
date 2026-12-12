@@ -92,7 +92,7 @@ export default async function GuidePage({ params }: Props) {
           </ReactMarkdown>
         </div>
 
-        <GuideCta />
+        <GuideCta service={guide.service} />
 
         {others.length > 0 && (
           <nav

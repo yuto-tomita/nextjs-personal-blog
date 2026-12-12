@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { site } from "@/lib/site";
 
 /** SNS でシェアされたときのカード画像（ビルド時に 1 回だけ生成する）。本人の顔写真は載せない */
-export const alt = site.title;
+export const alt = site.ogImageAlt;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

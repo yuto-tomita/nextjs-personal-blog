@@ -1,7 +1,12 @@
 import { ButtonLink, MoreLinks } from "../_components/more-link";
+import { servicePath, serviceBySlug } from "@/lib/services";
 
-/** ガイドの末尾: 関連サービスと相談の入口（トップの提供サービス・お問い合わせへ） */
-export function GuideCta() {
+/**
+ * ガイドの末尾: 関連サービスと相談の入口。
+ * 記事の frontmatter に service があれば、その詳細ページ（/services/[slug]）へ直接リンクする。
+ */
+export function GuideCta({ service: slug }: { service?: string } = {}) {
+  const service = slug ? serviceBySlug(slug) : undefined;
   return (
     <aside
       aria-labelledby="guide-cta-title"
@@ -17,7 +22,13 @@ export function GuideCta() {
         <ButtonLink href="/#contact" variant="solid">
           相談する
         </ButtonLink>
-        <ButtonLink href="/#service">提供サービスを見る</ButtonLink>
+        {service ? (
+          <ButtonLink href={servicePath(service)}>
+            {`${service.titleJa}の内容と料金を見る`}
+          </ButtonLink>
+        ) : (
+          <ButtonLink href="/#service">提供サービスを見る</ButtonLink>
+        )}
       </MoreLinks>
     </aside>
   );
