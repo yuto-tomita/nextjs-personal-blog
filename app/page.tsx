@@ -46,7 +46,8 @@ export default function Home() {
             必要な仕組みを作ります。
           </h1>
           <p className="mt-8 max-w-[46rem] text-base leading-[1.9] md:mt-10 md:text-lg">
-            ホームページの新規制作や改修、手作業の自動化まで。何を作るか決まっていなくても、今困っていることからご相談いただけます。
+            生成 AI
+            やスプレッドシートを使った手作業の自動化から、ホームページの新規制作・改修まで。何を作るか決まっていなくても、今困っていることからご相談いただけます。
           </p>
           <MoreLinks>
             <ButtonLink href="#contact" variant="solid">

@@ -55,4 +55,28 @@ describe("提供サービスとメニューの DOM", () => {
     }
     expect(dom.querySelectorAll("#service section")).toHaveLength(0);
   });
+
+  it("提供サービスは AI 活用・業務自動化が先頭で、各カードから詳細ページへ移れる", () => {
+    const dom = render();
+    const cards = [...dom.querySelectorAll("#service ol > li")];
+    expect(cards[0].querySelector("h3")?.textContent).toBe(
+      "AI 活用・業務自動化",
+    );
+    expect(
+      cards.map((card) =>
+        card.querySelector('a[href^="/services/"]')?.getAttribute("href"),
+      ),
+    ).toEqual([
+      "/services/ai-automation",
+      "/services/web-development",
+      "/services/legacy-replacement",
+      "/services/tech-consulting",
+    ]);
+  });
+
+  it("メニューと料金は AI 業務自動化が先頭", () => {
+    expect(render().querySelector("#packages > li h3")?.textContent).toBe(
+      "AI 業務自動化の試験導入（PoC）",
+    );
+  });
 });

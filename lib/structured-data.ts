@@ -3,7 +3,7 @@
  * 画面に出している内容だけを書く（画面と違う内容を書くと、検索エンジンから不正とみなされる）。
  */
 import { site } from "./site";
-import { services, stack } from "./services";
+import { servicePath, services, stack, type Service } from "./services";
 import { faqs, offers } from "./pricing";
 import type { Work } from "./works";
 import type { Guide } from "./guides";
@@ -58,20 +58,65 @@ export function siteGraph() {
   };
 }
 
+/** 分野の詳細ページの URL（絶対 URL） */
+function serviceUrl(service: Service) {
+  return `${site.url}${servicePath(service)}`;
+}
+
+/**
+ * 提供サービス 1 分野。@id は slug から作る（並び順の no は変わりうるので使わない）。
+ * トップと詳細ページで同じ @id を使い、同じサービスとして扱わせる。
+ */
+function serviceNode(service: Service) {
+  return {
+    "@type": "Service",
+    "@id": `${serviceUrl(service)}#service`,
+    name: service.titleJa,
+    description: service.summary,
+    provider: { "@id": PERSON_ID },
+    areaServed: { "@type": "Country", name: "日本" },
+    url: serviceUrl(service),
+  };
+}
+
+/** 分野の詳細ページ: サービス・分野別のよくある質問・パンくず（トップ → 分野） */
+export function serviceGraph(service: Service) {
+  const url = serviceUrl(service);
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      serviceNode(service),
+      {
+        "@type": "FAQPage",
+        "@id": `${url}#faq`,
+        mainEntity: service.faqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.q,
+          acceptedAnswer: { "@type": "Answer", text: faq.a },
+        })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "トップ", item: site.url },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: service.titleJa,
+            item: url,
+          },
+        ],
+      },
+    ],
+  };
+}
+
 /** トップ: 提供サービス・パッケージ（料金の目安）・よくある質問 */
 export function homeGraph() {
   return {
     "@context": "https://schema.org",
     "@graph": [
-      ...services.map((service) => ({
-        "@type": "Service",
-        "@id": `${site.url}/#service-${service.no}`,
-        name: service.titleJa,
-        description: service.summary,
-        provider: { "@id": PERSON_ID },
-        areaServed: { "@type": "Country", name: "日本" },
-        url: `${site.url}/#service`,
-      })),
+      ...services.map(serviceNode),
       {
         "@type": "OfferCatalog",
         "@id": `${site.url}/#packages`,

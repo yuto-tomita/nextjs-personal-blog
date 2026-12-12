@@ -1,5 +1,5 @@
 import { site } from "@/lib/site";
-import { assurances, services, workflow } from "@/lib/services";
+import { assurances, servicePath, services, workflow } from "@/lib/services";
 import {
   displayPrice,
   faqs,
@@ -33,7 +33,7 @@ export function GET() {
     "",
     `> ${site.description}`,
     "",
-    "個人で Web 制作・開発、生成 AI を活用した業務自動化、技術相談を受けているエンジニアのサイトです。料金は目安で、ご依頼内容をお伺いしたうえでお見積りします。",
+    "個人で生成 AI を活用した業務自動化、Web 制作・開発、レガシー環境のリプレイス、技術相談を受けているエンジニアのサイトです。料金は目安で、ご依頼内容をお伺いしたうえでお見積りします。",
     "",
     "## 経歴",
     "",
@@ -44,7 +44,7 @@ export function GET() {
     "## 提供サービス",
     "",
     ...services.flatMap((item) => [
-      `- [${item.titleJa}](${url("#service")}): ${item.summary}`,
+      `- [${item.titleJa}](${site.url}${servicePath(item)}): ${item.summary}`,
       `  - 該当するメニュー: ${item.menus.map((id) => offerById(id).name).join("、")}（あてはまらない場合も個別にご相談いただけます）`,
     ]),
     "",
