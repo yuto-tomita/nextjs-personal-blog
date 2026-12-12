@@ -58,9 +58,8 @@ const nextConfig: NextConfig = {
       { source: "/services", destination: "/#service", permanent: true },
       { source: "/contact", destination: "/#contact", permanent: true },
       { source: "/resume/:slug", destination: "/works/:slug", permanent: true },
-      // Blog はリニューアルで非公開化（記事の Markdown は _posts に保持）
-      { source: "/blog", destination: "/", permanent: false },
-      { source: "/blog/:slug*", destination: "/", permanent: false },
+      // Blog はリニューアルで非公開化（記事の Markdown は _posts に保持）。
+      // 内容の違うトップへ転送するとソフト 404 扱いになるため、転送せず 404 を返す（2026-12）
     ];
   },
 };

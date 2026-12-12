@@ -87,13 +87,33 @@ function parseGuide(file: string): Guide {
   };
 }
 
-/** 新しい順 */
-export function getAllGuides(): Guide[] {
+/** 日本時間の今日（YYYY-MM-DD） */
+export function todayJst(now = new Date()) {
+  return new Date(now.getTime() + 9 * 60 * 60 * 1000)
+    .toISOString()
+    .slice(0, 10);
+}
+
+/**
+ * 公開日を過ぎていない記事も含めた全件（新しい順）。予約公開の確認・テスト用。
+ * 画面・sitemap などには getAllGuides を使う。
+ */
+export function getAllGuidesIncludingScheduled(): Guide[] {
   return fs
     .readdirSync(GUIDES_DIR)
     .filter((file) => file.endsWith(".md"))
     .map(parseGuide)
     .sort((a, b) => b.published.localeCompare(a.published));
+}
+
+/**
+ * 公開済みの記事（新しい順）。published が未来の記事は予約公開として出さない。
+ * ビルド時点の日付で決まるため、公開日の朝に .github/workflows/scheduled-guides.yml が再デプロイを起こす。
+ */
+export function getAllGuides(today = todayJst()): Guide[] {
+  return getAllGuidesIncludingScheduled().filter(
+    (guide) => guide.published <= today,
+  );
 }
 
 export function getGuide(slug: string): Guide | undefined {
