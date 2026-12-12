@@ -12,6 +12,12 @@ const renamedWorks = [
 const facePhotos = ["profile.jpg", "MyProfileImage.jpg"] as const;
 
 const nextConfig: NextConfig = {
+  // 予約公開のガイドはアクセス時（ISR）にも Markdown を読むので、サーバーの関数に同梱する
+  outputFileTracingIncludes: {
+    "/guides": ["./_posts/guides/**/*"],
+    "/guides/[slug]": ["./_posts/guides/**/*"],
+    "/sitemap.xml": ["./_posts/guides/**/*", "./_posts/resume/**/*"],
+  },
   async headers() {
     const noindex = [{ key: "X-Robots-Tag", value: "noindex" }];
     return [
@@ -58,9 +64,8 @@ const nextConfig: NextConfig = {
       { source: "/services", destination: "/#service", permanent: true },
       { source: "/contact", destination: "/#contact", permanent: true },
       { source: "/resume/:slug", destination: "/works/:slug", permanent: true },
-      // Blog はリニューアルで非公開化（記事の Markdown は _posts に保持）
-      { source: "/blog", destination: "/", permanent: false },
-      { source: "/blog/:slug*", destination: "/", permanent: false },
+      // Blog はリニューアルで非公開化（記事の Markdown は _posts に保持）。
+      // 内容の違うトップへ転送するとソフト 404 扱いになるため、転送せず 404 を返す（2026-12）
     ];
   },
 };

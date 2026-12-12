@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { site } from "@/lib/site";
 import { services } from "@/lib/services";
-import { getAllGuides } from "@/lib/guides";
+import { getAllGuides, getAllGuidesIncludingScheduled } from "@/lib/guides";
 import { pageMetadata } from "@/lib/metadata";
 import { offers } from "@/lib/pricing";
 import { siteGraph } from "@/lib/structured-data";
@@ -58,7 +58,7 @@ describe("サイト名をそろえる", () => {
 describe("ガイドから関連サービスへのリンク", () => {
   it("どのガイドも関連する提供サービスを指定している", () => {
     const slugs = services.map((service) => service.slug);
-    for (const guide of getAllGuides()) {
+    for (const guide of getAllGuidesIncludingScheduled()) {
       expect(slugs).toContain(guide.service);
     }
   });
@@ -83,6 +83,12 @@ describe("転送", () => {
       destination: "/#service",
       permanent: true,
     });
+  });
+
+  it("/blog は内容の違うトップへ転送しない（404 を返す）", async () => {
+    const { default: nextConfig } = await import("@/next.config");
+    const rules = await nextConfig.redirects!();
+    expect(rules.some((rule) => rule.source.startsWith("/blog"))).toBe(false);
   });
 });
 
@@ -121,5 +127,28 @@ describe("記事の構造化データ", () => {
     expect(json).toContain(
       `"datePublished":"${guide.published}T00:00:00+09:00"`,
     );
+  });
+});
+
+describe("ガイドの予約公開", () => {
+  it("公開日が未来の記事は出さない", async () => {
+    const { getAllGuides, getAllGuidesIncludingScheduled } =
+      await import("@/lib/guides");
+    const all = getAllGuidesIncludingScheduled();
+    const first = [...all].sort((a, b) =>
+      a.published.localeCompare(b.published),
+    )[0];
+    const before = getAllGuides("2000-01-01");
+    expect(before).toHaveLength(0);
+    expect(getAllGuides(first.published).map((g) => g.slug)).toContain(
+      first.slug,
+    );
+    expect(getAllGuides("9999-12-31")).toHaveLength(all.length);
+  });
+
+  it("日本時間の日付で判定する", async () => {
+    const { todayJst } = await import("@/lib/guides");
+    expect(todayJst(new Date("2026-12-31T15:00:00Z"))).toBe("2027-01-01");
+    expect(todayJst(new Date("2026-12-31T14:59:59Z"))).toBe("2026-12-31");
   });
 });

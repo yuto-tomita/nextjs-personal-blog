@@ -12,7 +12,10 @@ import { GuideCta } from "../guide-cta";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export const dynamicParams = false;
+// 予約公開: 公開日を過ぎた記事は、再デプロイを待たずにアクセス時に生成する（公開前の slug は 404）
+export const dynamicParams = true;
+// 日付で公開を判定し直すため、1 時間ごとに作り直す
+export const revalidate = 3600;
 
 export function generateStaticParams() {
   return getAllGuides().map((guide) => ({ slug: guide.slug }));
