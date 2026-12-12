@@ -95,3 +95,31 @@ describe("屋号", () => {
     expect(website?.alternateName).toContain(site.tradeName);
   });
 });
+
+describe("運営者情報・プライバシー・実績の説明文", () => {
+  it("sitemap に /about と /privacy が入る", async () => {
+    const { default: sitemap } = await import("@/app/sitemap");
+    const urls = sitemap().map((entry) => entry.url);
+    expect(urls).toContain(`${site.url}/about`);
+    expect(urls).toContain(`${site.url}/privacy`);
+  });
+
+  it("実績の説明文は 120 文字以内で重複しない", async () => {
+    const { getAllWorks } = await import("@/lib/works");
+    const summaries = getAllWorks().map((work) => work.summary);
+    for (const summary of summaries)
+      expect(summary.length).toBeLessThanOrEqual(120);
+    expect(new Set(summaries).size).toBe(summaries.length);
+  });
+});
+
+describe("記事の構造化データ", () => {
+  it("datePublished はタイムゾーン付き", async () => {
+    const { guideGraph } = await import("@/lib/structured-data");
+    const guide = getAllGuides()[0];
+    const json = JSON.stringify(guideGraph(guide));
+    expect(json).toContain(
+      `"datePublished":"${guide.published}T00:00:00+09:00"`,
+    );
+  });
+});

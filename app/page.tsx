@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { preload } from "react-dom";
 import { Section } from "./_components/section";
 import { WorkList } from "./_components/work-list";
 import { ButtonLink, MoreLinks } from "./_components/more-link";
@@ -21,6 +22,11 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
+  // ヒーローの背景（CSS の background-image）は LCP 要素。HTML から見つからず読み込みが遅れるため先読みする
+  preload("/images/hero-background.webp", {
+    as: "image",
+    fetchPriority: "high",
+  });
   const worksByCareer = getWorksByCareer();
 
   return (
