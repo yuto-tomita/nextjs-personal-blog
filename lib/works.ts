@@ -37,6 +37,21 @@ function readYearMonth(file: string, key: string, value: unknown) {
 /** 説明文の長さの上限（検索結果で切られにくい長さ） */
 const SUMMARY_MAX = 120;
 
+/** frontmatter の description。書いてあれば SUMMARY_MAX 字以内であること */
+function readDescription(file: string, value: unknown) {
+  if (value === undefined) return undefined;
+  if (typeof value !== "string" || !value.trim()) {
+    throw new Error(`${file}: description は文字列で指定してください`);
+  }
+  const text = value.trim();
+  if (text.length > SUMMARY_MAX) {
+    throw new Error(
+      `${file}: description は ${SUMMARY_MAX} 文字以内にしてください`,
+    );
+  }
+  return text;
+}
+
 /** 本文の「## プロジェクト概要」直後の段落を、Markdown 記法を外した 1 文にする */
 function readSummary(file: string, content: string) {
   // 「## プロジェクト概要」から次の「## 」見出しの手前まで
@@ -96,7 +111,9 @@ function parseWork(file: string): Work {
     slug,
     title,
     org: data.org,
-    summary: readSummary(file, content),
+    // 検索結果用の説明文。frontmatter の description（課題・担当をまとめた文）があれば優先する
+    summary:
+      readDescription(file, data.description) ?? readSummary(file, content),
     tags: Array.isArray(data.tag) ? data.tag.map(String) : [],
     period,
     order: data.order,

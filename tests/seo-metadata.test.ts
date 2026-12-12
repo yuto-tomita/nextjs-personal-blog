@@ -95,3 +95,20 @@ describe("屋号", () => {
     expect(website?.alternateName).toContain(site.tradeName);
   });
 });
+
+describe("運営者情報・プライバシー・実績の説明文", () => {
+  it("sitemap に /about と /privacy が入る", async () => {
+    const { default: sitemap } = await import("@/app/sitemap");
+    const urls = sitemap().map((entry) => entry.url);
+    expect(urls).toContain(`${site.url}/about`);
+    expect(urls).toContain(`${site.url}/privacy`);
+  });
+
+  it("実績の説明文は 120 文字以内で重複しない", async () => {
+    const { getAllWorks } = await import("@/lib/works");
+    const summaries = getAllWorks().map((work) => work.summary);
+    for (const summary of summaries)
+      expect(summary.length).toBeLessThanOrEqual(120);
+    expect(new Set(summaries).size).toBe(summaries.length);
+  });
+});

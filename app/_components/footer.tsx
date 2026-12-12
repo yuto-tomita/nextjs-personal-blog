@@ -64,17 +64,21 @@ export function Footer() {
           <p>
             © {new Date().getFullYear()} {site.tradeName} / {site.name}
           </p>
-          {isAnalyticsEnabled() && (
-            <p className="flex flex-wrap gap-x-6 gap-y-2">
-              <Link
-                href="/privacy"
-                className="underline underline-offset-4 hover:text-sub"
-              >
-                アクセス解析について
-              </Link>
-              <AnalyticsSettingsButton />
-            </p>
-          )}
+          <p className="flex flex-wrap gap-x-6 gap-y-2">
+            <Link
+              href="/about"
+              className="underline underline-offset-4 hover:text-sub"
+            >
+              運営者情報
+            </Link>
+            <Link
+              href="/privacy"
+              className="underline underline-offset-4 hover:text-sub"
+            >
+              プライバシーについて
+            </Link>
+            {isAnalyticsEnabled() && <AnalyticsSettingsButton />}
+          </p>
         </div>
       </div>
     </footer>
