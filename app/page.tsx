@@ -93,7 +93,9 @@ export default function Home() {
                 {site.name}
               </span>
             </p>
-            <p className="mt-1 text-sm text-sub">{site.jobTitle}</p>
+            <p className="mt-1 text-sm text-sub">
+              {site.jobTitle} / 屋号 {site.tradeName}
+            </p>
             <div className="mt-6 max-w-[46rem] space-y-4 text-body leading-[1.9]">
               <p>
                 フロントエンド領域を得意とするソフトウェアエンジニアです。2019

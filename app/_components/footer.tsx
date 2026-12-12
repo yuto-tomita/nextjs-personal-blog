@@ -13,7 +13,7 @@ export function Footer() {
               {site.name}
             </p>
             <p className="mt-3 text-sm text-sub">
-              {site.jobTitle} / {site.nameJa}
+              {site.jobTitle} / {site.nameJa}（屋号 {site.tradeName}）
             </p>
           </div>
 
@@ -62,7 +62,7 @@ export function Footer() {
 
         <div className="mt-16 flex flex-col gap-4 border-t border-line pt-8 text-xs text-sub md:flex-row md:items-center md:justify-between">
           <p>
-            © {new Date().getFullYear()} {site.name}
+            © {new Date().getFullYear()} {site.tradeName} / {site.name}
           </p>
           {isAnalyticsEnabled() && (
             <p className="flex flex-wrap gap-x-6 gap-y-2">

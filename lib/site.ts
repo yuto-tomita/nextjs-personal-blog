@@ -1,6 +1,8 @@
 export const site = {
   name: "Yuto Tomita",
   nameJa: "冨田 優斗",
+  /** 開業届の屋号。フッター・プロフィール・構造化データに出す */
+  tradeName: "Devanect",
   /** トップの title。検索する人が使う言葉（業務自動化・Web 制作・依頼）を先頭に置く */
   title:
     "生成 AI の業務自動化・Web 制作を個人エンジニアに直接依頼 | Yuto Tomita",
