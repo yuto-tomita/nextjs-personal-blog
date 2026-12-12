@@ -112,3 +112,14 @@ describe("運営者情報・プライバシー・実績の説明文", () => {
     expect(new Set(summaries).size).toBe(summaries.length);
   });
 });
+
+describe("記事の構造化データ", () => {
+  it("datePublished はタイムゾーン付き", async () => {
+    const { guideGraph } = await import("@/lib/structured-data");
+    const guide = getAllGuides()[0];
+    const json = JSON.stringify(guideGraph(guide));
+    expect(json).toContain(
+      `"datePublished":"${guide.published}T00:00:00+09:00"`,
+    );
+  });
+});

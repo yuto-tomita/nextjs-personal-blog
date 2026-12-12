@@ -17,6 +17,11 @@ export function toJsonLd(data: object) {
   return JSON.stringify(data).replace(/</g, "\\u003c");
 }
 
+/** "2026-12-06" → "2026-12-06T00:00:00+09:00"（Google はタイムゾーン付きの日時を推奨） */
+function jstDate(date: string) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(date) ? `${date}T00:00:00+09:00` : date;
+}
+
 /** "¥15万〜" / "月 ¥5万〜" → 150000 / 50000（円） */
 function minPriceYen(price: string) {
   const match = price.match(/¥\s*([\d.]+)\s*万/);
@@ -209,8 +214,8 @@ export function guideGraph(guide: Guide) {
         url,
         mainEntityOfPage: url,
         inLanguage: "ja",
-        datePublished: guide.published,
-        ...(guide.updated && { dateModified: guide.updated }),
+        datePublished: jstDate(guide.published),
+        ...(guide.updated && { dateModified: jstDate(guide.updated) }),
         author: { "@id": PERSON_ID },
         publisher: { "@id": PERSON_ID },
         isPartOf: { "@id": WEBSITE_ID },
