@@ -85,3 +85,13 @@ describe("転送", () => {
     });
   });
 });
+
+describe("屋号", () => {
+  it("構造化データに屋号の Organization と WebSite の別名がある", () => {
+    const graph = siteGraph()["@graph"] as Array<Record<string, unknown>>;
+    const org = graph.find((node) => node["@type"] === "Organization");
+    expect(org?.name).toBe(site.tradeName);
+    const website = graph.find((node) => node["@type"] === "WebSite");
+    expect(website?.alternateName).toContain(site.tradeName);
+  });
+});

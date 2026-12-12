@@ -10,6 +10,7 @@ import type { Guide } from "./guides";
 
 const PERSON_ID = `${site.url}/#person`;
 const WEBSITE_ID = `${site.url}/#website`;
+const BUSINESS_ID = `${site.url}/#business`;
 
 /** <script type="application/ld+json"> に入れる文字列。"<" をエスケープして script の途中終了を防ぐ */
 export function toJsonLd(data: object) {
@@ -46,12 +47,20 @@ export function siteGraph() {
     "@graph": [
       person(),
       {
+        // 屋号。フッターとプロフィールに出している表記と同じ
+        "@type": "Organization",
+        "@id": BUSINESS_ID,
+        name: site.tradeName,
+        url: site.url,
+        founder: { "@id": PERSON_ID },
+      },
+      {
         "@type": "WebSite",
         "@id": WEBSITE_ID,
         url: site.url,
         // サイト名は og:site_name・title の末尾と同じ表記にそろえる（Google のサイト名の推奨）
         name: site.name,
-        alternateName: site.nameJa,
+        alternateName: [site.nameJa, site.tradeName],
         description: site.description,
         inLanguage: "ja",
         publisher: { "@id": PERSON_ID },
