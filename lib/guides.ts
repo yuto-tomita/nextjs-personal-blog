@@ -108,7 +108,7 @@ export function getAllGuidesIncludingScheduled(): Guide[] {
 
 /**
  * 公開済みの記事（新しい順）。published が未来の記事は予約公開として出さない。
- * ビルド時点の日付で決まるため、公開日の朝に .github/workflows/scheduled-guides.yml が再デプロイを起こす。
+ * 一覧・詳細・sitemap は 1 時間ごとに作り直す（ISR）ので、公開日の 0 時（日本時間）から 1 時間以内に表に出る。
  */
 export function getAllGuides(today = todayJst()): Guide[] {
   return getAllGuidesIncludingScheduled().filter(

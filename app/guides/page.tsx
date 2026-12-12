@@ -4,6 +4,9 @@ import { GuideCta } from "./guide-cta";
 import { formatDate, getAllGuides } from "@/lib/guides";
 import { pageMetadata } from "@/lib/metadata";
 
+// 予約公開の記事を公開日に一覧へ出すため、1 時間ごとに作り直す
+export const revalidate = 3600;
+
 export const metadata = pageMetadata({
   title: "ガイド",
   description:

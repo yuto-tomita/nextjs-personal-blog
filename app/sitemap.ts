@@ -4,6 +4,9 @@ import { getAllGuides } from "@/lib/guides";
 import { site } from "@/lib/site";
 import { servicePath, services } from "@/lib/services";
 
+// 予約公開のガイドを公開日に載せるため、1 時間ごとに作り直す
+export const revalidate = 3600;
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages = ["", "/guides", "/about", "/privacy"].map((path) => ({
     url: `${site.url}${path}`,

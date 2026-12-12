@@ -12,6 +12,12 @@ const renamedWorks = [
 const facePhotos = ["profile.jpg", "MyProfileImage.jpg"] as const;
 
 const nextConfig: NextConfig = {
+  // 予約公開のガイドはアクセス時（ISR）にも Markdown を読むので、サーバーの関数に同梱する
+  outputFileTracingIncludes: {
+    "/guides": ["./_posts/guides/**/*"],
+    "/guides/[slug]": ["./_posts/guides/**/*"],
+    "/sitemap.xml": ["./_posts/guides/**/*", "./_posts/resume/**/*"],
+  },
   async headers() {
     const noindex = [{ key: "X-Robots-Tag", value: "noindex" }];
     return [
