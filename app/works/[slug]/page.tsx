@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { getAllWorks, getWork } from "@/lib/works";
+import { servicePath, services } from "@/lib/services";
 import { pageMetadata } from "@/lib/metadata";
 import { toJsonLd, workGraph } from "@/lib/structured-data";
 import { ButtonLink, MoreLinks } from "../../_components/more-link";
@@ -39,6 +40,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function WorkDetailPage({ params }: Props) {
   const work = getWork(resolveSlug((await params).slug));
   if (!work) notFound();
+  // この実績を「関連する実績」に挙げている提供サービス（lib/services.ts の works が正本）
+  const relatedServices = services.filter((service) =>
+    service.works.includes(work.slug),
+  );
 
   return (
     <article>
@@ -58,6 +63,11 @@ export default async function WorkDetailPage({ params }: Props) {
               </span>
             )}
           </p>
+          {!work.isSideJob && (
+            <p className="mt-2 text-sm text-sub">
+              在籍企業（{work.org}）での担当業務
+            </p>
+          )}
           <h1 className="mt-3 max-w-[56rem] text-[1.75rem] leading-snug font-bold tracking-[0.04em] md:text-4xl">
             {work.title}
           </h1>
@@ -80,9 +90,28 @@ export default async function WorkDetailPage({ params }: Props) {
             {work.content}
           </ReactMarkdown>
         </div>
+        {relatedServices.length > 0 && (
+          <nav
+            aria-labelledby="related-services"
+            className="mt-10 max-w-[56rem] md:mt-14"
+          >
+            <h2 id="related-services" className="text-xl font-bold">
+              この経験を活かせる提供サービス
+            </h2>
+            <MoreLinks>
+              {relatedServices.map((service) => (
+                <ButtonLink key={service.slug} href={servicePath(service)}>
+                  {`${service.titleJa}について見る`}
+                </ButtonLink>
+              ))}
+            </MoreLinks>
+          </nav>
+        )}
         <MoreLinks>
           <ButtonLink href="/#works">実績一覧へ戻る</ButtonLink>
-          <ButtonLink href="/#contact">相談する</ButtonLink>
+          <ButtonLink href="/#contact" variant="solid">
+            同じような課題を相談する
+          </ButtonLink>
         </MoreLinks>
       </Section>
       <script

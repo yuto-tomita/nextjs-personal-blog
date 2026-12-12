@@ -1,9 +1,13 @@
 export const site = {
   name: "Yuto Tomita",
   nameJa: "冨田 優斗",
-  title: "冨田 優斗 / Yuto Tomita — 課題解決をサポートするエンジニア",
+  /** トップの title。検索する人が使う言葉（業務自動化・Web 制作・依頼）を先頭に置く */
+  title:
+    "生成 AI の業務自動化・Web 制作を個人エンジニアに直接依頼 | Yuto Tomita",
+  /** OGP 画像（app/opengraph-image.tsx）に描いている文言。画像の alt に使う */
+  ogImageAlt: "冨田 優斗 / Yuto Tomita — 課題解決をサポートするエンジニア",
   description:
-    "課題解決をサポートするエンジニア 冨田優斗のサイト。ユーザーの解決したい課題を解くためのサポートを行います。生成 AI を活用した業務の自動化から、Web サイトの制作や業務ツールの実装までご相談いただけます。",
+    "中小企業向けに、生成 AI を使った業務自動化（試験導入 ¥20万〜）、ホームページ制作（モニター価格 ¥6万〜）、既存 Web システムの改修・レガシー画面の置き換えを、相談から実装まで一人で担当します。ご相談・お見積りは無料、NDA にも対応します。",
   /** canonical・OGP・sitemap・構造化データに使う本番 URL（SITE_URL で上書きできる） */
   url: (process.env.SITE_URL || "https://devanect.com").replace(/\/$/, ""),
   sns: [

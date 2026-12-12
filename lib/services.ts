@@ -11,6 +11,10 @@ export type Service = {
   no: string;
   title: string;
   titleJa: string;
+  /** 検索結果に出す title（末尾の「| サイト名」はテンプレートが付けるので書かない） */
+  metaTitle: string;
+  /** 検索結果に出す説明文（料金はサイトに載っている価格だけを書く） */
+  metaDescription: string;
   summary: string;
   points: readonly string[];
   /** lib/pricing.ts の offers の id（料金はそちらが正本） */
@@ -41,6 +45,9 @@ export const services: readonly Service[] = [
     no: "01",
     title: "AI & Automation",
     titleJa: "AI 活用・業務自動化",
+    metaTitle: "生成 AI で業務自動化を依頼｜試験導入（PoC）¥20万〜",
+    metaDescription:
+      "問い合わせの転記・振り分け、スプレッドシートの集計とレポート作成、AI による返信や資料の下書きなど、くり返しの作業を生成 AI・Slack・スプレッドシートで自動化します。2〜4 週間の試験導入（PoC）で効果を確かめてから進めます。",
     summary:
       "生成 AI や AI エージェント、スプレッドシートを活用して、繰り返し発生する業務を自動化します。業務の流れを整理し、人が担う工程と自動化する工程を設計するところから伴走します。",
     points: [
@@ -109,6 +116,9 @@ export const services: readonly Service[] = [
     no: "02",
     title: "Web Development",
     titleJa: "Web 制作・開発",
+    metaTitle: "ホームページ・LP 制作と Web システム改修の依頼｜¥6万〜",
+    metaDescription:
+      "ホームページ制作（モニター価格 ¥6万〜）、LP の制作・更新（¥15万〜）、既存 Web システムの機能追加・改修（¥4万〜）、不具合の調査（¥1万〜）。React・Vue と TypeScript で、設計からテスト・公開まで同じ担当者が対応します。",
     summary:
       "Web サイト・ホームページの制作から、既存 Web システムの機能追加・改修、不具合調査まで。React・Vue と TypeScript を中心に、設計から実装まで一貫して担当します。",
     points: [
@@ -178,6 +188,9 @@ export const services: readonly Service[] = [
     no: "03",
     title: "Legacy Replacement",
     titleJa: "レガシー環境のリプレイス",
+    metaTitle: "jQuery・PHP・Vue 2 の画面を段階的にリプレイス",
+    metaDescription:
+      "PHP テンプレートや jQuery、Vue 2 で作られた画面を、既存の振る舞いを保ったまま段階的に SPA 化・Vue 3 へ移行します。影響の大きい画面から順に置き換え、業務への影響を抑えながら進めます。",
     summary:
       "PHP テンプレートや jQuery で構築された既存画面を、既存の振る舞いを保ったまま、モダンなフロントエンド構成へ段階的に置き換えます。",
     points: [
@@ -236,6 +249,9 @@ export const services: readonly Service[] = [
     no: "04",
     title: "Advisory & Quality",
     titleJa: "技術相談・品質の整備",
+    metaTitle: "技術相談・テストと開発ルールの整備を依頼｜スポット ¥1万〜",
+    metaDescription:
+      "技術選定の相談から、開発環境・コーディング規約・テストコード・Storybook・確認フローの整備まで。修正のたびに不安にならない、壊れにくい開発の進め方を一緒に作ります。スポットの調査・相談は ¥1万〜。",
     summary:
       "Web システムの技術相談から、技術選定、開発ルール・テスト・確認フローの整備まで。壊れにくく、継続的に改善できる開発体制をつくります。",
     points: [

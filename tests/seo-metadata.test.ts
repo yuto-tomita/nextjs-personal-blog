@@ -1,0 +1,87 @@
+import { describe, expect, it } from "vitest";
+import { site } from "@/lib/site";
+import { services } from "@/lib/services";
+import { getAllGuides } from "@/lib/guides";
+import { pageMetadata } from "@/lib/metadata";
+import { offers } from "@/lib/pricing";
+import { siteGraph } from "@/lib/structured-data";
+
+describe("検索結果に出す title と説明文", () => {
+  it("トップの title に提供内容の言葉が入っている", () => {
+    expect(site.title).toMatch(/業務自動化/);
+    expect(site.title).toMatch(/Web 制作/);
+    expect(site.title).toMatch(/依頼/);
+  });
+
+  it("サービスの title は分野ごとに違い、サイト名を自分では付けない（テンプレートが付ける）", () => {
+    const titles = services.map((service) => service.metaTitle);
+    expect(new Set(titles).size).toBe(services.length);
+    for (const title of titles) {
+      expect(title).not.toContain(site.name);
+      expect(title).not.toContain(site.nameJa);
+    }
+  });
+
+  it("サービスの説明文は 160 字以内で、分野ごとに違う", () => {
+    const descriptions = services.map((service) => service.metaDescription);
+    expect(new Set(descriptions).size).toBe(services.length);
+    for (const description of descriptions) {
+      expect(description.length).toBeLessThanOrEqual(160);
+    }
+  });
+
+  it("説明文に出す価格は、サイトの料金表にある価格だけ", () => {
+    const allowed = offers.map((offer) => offer.price);
+    for (const text of [
+      site.description,
+      ...services.flatMap((s) => [s.metaTitle, s.metaDescription]),
+    ]) {
+      for (const price of text.match(/¥[\d.]+万〜/g) ?? []) {
+        expect(allowed).toContain(price);
+      }
+    }
+  });
+});
+
+describe("サイト名をそろえる", () => {
+  it("WebSite の name は og:site_name と同じ", () => {
+    const website = siteGraph()["@graph"].find(
+      (node) => node["@type"] === "WebSite",
+    )!;
+    const og = pageMetadata({ description: "x", path: "/" }).openGraph as {
+      siteName: string;
+    };
+    expect(website.name).toBe(og.siteName);
+  });
+});
+
+describe("ガイドから関連サービスへのリンク", () => {
+  it("どのガイドも関連する提供サービスを指定している", () => {
+    const slugs = services.map((service) => service.slug);
+    for (const guide of getAllGuides()) {
+      expect(slugs).toContain(guide.service);
+    }
+  });
+});
+
+describe("実績と提供サービスのつながり", () => {
+  it("どの提供サービスの関連実績も、実在する実績を指している", async () => {
+    const { getAllWorks } = await import("@/lib/works");
+    const slugs = getAllWorks().map((work) => work.slug);
+    for (const service of services) {
+      for (const slug of service.works) expect(slugs).toContain(slug);
+    }
+  });
+});
+
+describe("転送", () => {
+  it("/services（一覧ページは無い）はトップの提供サービスへ恒久転送する", async () => {
+    const { default: nextConfig } = await import("@/next.config");
+    const rules = await nextConfig.redirects!();
+    expect(rules).toContainEqual({
+      source: "/services",
+      destination: "/#service",
+      permanent: true,
+    });
+  });
+});
