@@ -3,8 +3,8 @@ import { site } from "@/lib/site";
 import { services } from "@/lib/services";
 import { getAllGuides, getAllGuidesIncludingScheduled } from "@/lib/guides";
 import { pageMetadata } from "@/lib/metadata";
-import { offers } from "@/lib/pricing";
 import { siteGraph } from "@/lib/structured-data";
+import { PRICE_PATTERN } from "./price-pattern";
 
 describe("検索結果に出す title と説明文", () => {
   it("トップの title に提供内容の言葉が入っている", () => {
@@ -30,15 +30,12 @@ describe("検索結果に出す title と説明文", () => {
     }
   });
 
-  it("説明文に出す価格は、サイトの料金表にある価格だけ", () => {
-    const allowed = offers.map((offer) => offer.price);
+  it("title と説明文に金額を書かない（2026-12-14 に価格の掲載をやめた）", () => {
     for (const text of [
       site.description,
       ...services.flatMap((s) => [s.metaTitle, s.metaDescription]),
     ]) {
-      for (const price of text.match(/¥[\d.]+万〜/g) ?? []) {
-        expect(allowed).toContain(price);
-      }
+      expect(text).not.toMatch(PRICE_PATTERN);
     }
   });
 });
@@ -150,5 +147,15 @@ describe("ガイドの予約公開", () => {
     const { todayJst } = await import("@/lib/guides");
     expect(todayJst(new Date("2026-12-31T15:00:00Z"))).toBe("2027-01-01");
     expect(todayJst(new Date("2026-12-31T14:59:59Z"))).toBe("2026-12-31");
+  });
+});
+
+describe("ガイド記事に金額を書かない（2026-12-14 に価格の掲載をやめた）", () => {
+  it("予約公開前のものも含め、どのガイドの title・説明・本文にも金額が無い", () => {
+    for (const guide of getAllGuidesIncludingScheduled()) {
+      expect(
+        `${guide.title}\n${guide.description}\n${guide.content}`,
+      ).not.toMatch(PRICE_PATTERN);
+    }
   });
 });

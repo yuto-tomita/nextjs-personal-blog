@@ -9,13 +9,7 @@ import {
   stack,
   workflow,
 } from "@/lib/services";
-import {
-  displayPrice,
-  faqs,
-  offerById,
-  offers,
-  type Offer,
-} from "@/lib/pricing";
+import { faqs, offerById, offers, type Offer } from "@/lib/pricing";
 
 export function Bullets({ items }: { items: readonly string[] }) {
   return (
@@ -31,7 +25,8 @@ export function Bullets({ items }: { items: readonly string[] }) {
 }
 
 /**
- * メニュー 1 件のカード。トップの「メニューと料金」と分野の詳細ページで共用する。
+ * メニュー 1 件のカード。トップの「メニュー」と分野の詳細ページで共用する。
+ * 金額は載せない（2026-12-14）。見出しの下の帯には、期間の目安と見積もりの決め方を出す。
  * id にはメニューの anchor（旧リンク #homepage・#intake の着地先）を付ける。1 ページに同じメニューを 2 回出さないこと。
  * ボタンは同じページの #contact（お問い合わせフォーム）へ移り、ご相談の種類を選んだ状態にする。
  */
@@ -55,17 +50,14 @@ export function OfferCard({ item }: { item: Offer }) {
       </div>
 
       <div className="mt-6 border-y border-line py-5">
-        {item.priceLabel && (
-          <p className="mb-2 inline-block rounded-full border border-ink px-3 text-xs leading-6 font-bold">
-            {item.priceLabel}
+        {item.period && (
+          <p className="flex flex-wrap items-baseline gap-x-3">
+            <span className="text-sm text-sub">期間の目安</span>
+            <span className="text-xl font-bold tabular-nums">
+              {item.period}
+            </span>
           </p>
         )}
-        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-          <p className="text-3xl font-bold tabular-nums">{item.price}</p>
-          {item.period && (
-            <p className="text-sm text-sub">期間の目安：{item.period}</p>
-          )}
-        </div>
         {item.note && (
           <p className="mt-2 text-sm text-sub">目安：{item.note}</p>
         )}
@@ -129,7 +121,7 @@ export function OfferCard({ item }: { item: Offer }) {
   );
 }
 
-/** 提供サービスとメニュー・料金（トップの Hero の直後に並べる） */
+/** 提供サービスとメニュー（トップの Hero の直後に並べる） */
 export function ServiceSections() {
   return (
     <>
@@ -173,8 +165,8 @@ export function ServiceSections() {
                           className="flex items-center justify-between gap-4 rounded-lg border border-line px-4 py-3 text-sm transition-colors hover:border-ink"
                         >
                           <span className="font-bold">{offer.name}</span>
-                          <span className="shrink-0 text-sub tabular-nums">
-                            {displayPrice(offer)}
+                          <span aria-hidden className="shrink-0 text-sub">
+                            ↓
                           </span>
                         </a>
                       </li>
@@ -214,14 +206,14 @@ export function ServiceSections() {
       <Section
         id="pricing"
         no="02"
-        label="Menu & Pricing"
-        title="メニューと料金の目安"
-        lead="個別に頼めるメニューと、期間・料金の目安です。実際の金額は、内容をお伺いしたうえでお見積りします。初回のご相談とお見積りは無料で、制作・調査の作業は有料です。"
+        label="Menu"
+        title="メニュー"
+        lead="個別に頼めるメニューと、期間の目安です。金額は、内容をお伺いしたうえでお見積りします。初回のご相談とお見積りは無料で、制作・調査の作業は有料です。"
       >
         {/* 旧「パッケージ」へのリンク（/#packages）もここに着くようにする */}
         {/*
-          PC（lg 以上）は 2 列。各カードを 5 段（見出し・価格・こんな方に・本文・ボタン）の subgrid にして、
-          同じ行のカード同士で価格の帯・「こんな方に」・ボタンの高さをそろえる。高さは固定せず、各段は中身の多い方に合わせて伸びる。
+          PC（lg 以上）は 2 列。各カードを 5 段（見出し・期間の目安・こんな方に・本文・ボタン）の subgrid にして、
+          同じ行のカード同士で期間の目安の帯・「こんな方に」・ボタンの高さをそろえる。高さは固定せず、各段は中身の多い方に合わせて伸びる。
           スマホ・タブレットは 1 列で、カードの高さは中身のまま。
         */}
         <ul

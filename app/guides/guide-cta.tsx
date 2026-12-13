@@ -24,7 +24,7 @@ export function GuideCta({ service: slug }: { service?: string } = {}) {
         </ButtonLink>
         {service ? (
           <ButtonLink href={servicePath(service)}>
-            {`${service.titleJa}の内容と料金を見る`}
+            {`${service.titleJa}の内容を見る`}
           </ButtonLink>
         ) : (
           <ButtonLink href="/#service">提供サービスを見る</ButtonLink>

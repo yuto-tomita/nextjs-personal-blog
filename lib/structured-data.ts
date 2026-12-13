@@ -22,12 +22,6 @@ function jstDate(date: string) {
   return /^\d{4}-\d{2}-\d{2}$/.test(date) ? `${date}T00:00:00+09:00` : date;
 }
 
-/** "¥15万〜" / "月 ¥5万〜" → 150000 / 50000（円） */
-function minPriceYen(price: string) {
-  const match = price.match(/¥\s*([\d.]+)\s*万/);
-  return match ? Math.round(Number(match[1]) * 10_000) : undefined;
-}
-
 function person() {
   return {
     "@type": "Person",
@@ -127,7 +121,7 @@ export function serviceGraph(service: Service) {
   };
 }
 
-/** トップ: 提供サービス・パッケージ（料金の目安）・よくある質問 */
+/** トップ: 提供サービス・メニュー・よくある質問（金額は載せない） */
 export function homeGraph() {
   return {
     "@context": "https://schema.org",
@@ -136,27 +130,15 @@ export function homeGraph() {
       {
         "@type": "OfferCatalog",
         "@id": `${site.url}/#packages`,
-        name: "メニューと料金の目安",
+        name: "メニュー",
         url: `${site.url}/#pricing`,
-        itemListElement: offers.map((item) => {
-          const min = minPriceYen(item.price);
-          return {
-            "@type": "Offer",
-            name: item.name,
-            description: item.summary,
-            url: `${site.url}/#${item.anchor}`,
-            offeredBy: { "@id": PERSON_ID },
-            ...(min !== undefined && {
-              priceSpecification: {
-                "@type": "PriceSpecification",
-                ...(item.priceLabel && { name: item.priceLabel }),
-                priceCurrency: "JPY",
-                minPrice: min,
-                ...(item.price.startsWith("月") && { unitText: "MONTH" }),
-              },
-            }),
-          };
-        }),
+        itemListElement: offers.map((item) => ({
+          "@type": "Offer",
+          name: item.name,
+          description: item.summary,
+          url: `${site.url}/#${item.anchor}`,
+          offeredBy: { "@id": PERSON_ID },
+        })),
       },
       {
         "@type": "FAQPage",
