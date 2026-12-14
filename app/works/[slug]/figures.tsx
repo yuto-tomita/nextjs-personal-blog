@@ -357,7 +357,9 @@ type Segment = {
   time: string;
   minutes: number;
   human: boolean;
-  /** 導入前後で変えていない工程（薄く描く） */
+  /** 工程ごとの色（棒と凡例の色見本で使う） */
+  color: string;
+  /** 導入前後で変えていない工程 */
   unchanged?: boolean;
 };
 
@@ -368,6 +370,7 @@ const unchangedSteps: Segment[] = [
     time: "4 時間",
     minutes: 240,
     human: true,
+    color: "#a9a39e",
     unchanged: true,
   },
   {
@@ -375,18 +378,43 @@ const unchangedSteps: Segment[] = [
     time: "2 時間",
     minutes: 120,
     human: true,
+    color: "#d4cfca",
     unchanged: true,
   },
 ];
 const beforeSteps: Segment[] = [
-  { name: "受付・担当決め", time: "68 分", minutes: 68, human: true },
+  {
+    name: "受付・担当決め",
+    time: "68 分",
+    minutes: 68,
+    human: true,
+    color: "#d08a3c",
+  },
   // 依頼から確認できるまで約 2 営業日（960 分）から、受付とレビューの時間を引いた残り
-  { name: "実装", time: "当日〜2 営業日", minutes: 742, human: true },
-  { name: "チーム内レビュー", time: "2.5 時間", minutes: 150, human: true },
+  {
+    name: "実装",
+    time: "当日〜2 営業日",
+    minutes: 742,
+    human: true,
+    color: "#3f6f8f",
+  },
+  {
+    name: "チーム内レビュー",
+    time: "2.5 時間",
+    minutes: 150,
+    human: true,
+    color: "#8a5f9e",
+  },
   ...unchangedSteps,
 ];
 const afterSteps: Segment[] = [
-  { name: "受付・実装・検査", time: "平均 14 分", minutes: 14, human: false },
+  {
+    name: "受付〜検査（AI・自動）",
+    time: "平均 14 分",
+    minutes: 14,
+    human: false,
+    color: "#2f9a6b",
+  },
   ...unchangedSteps,
 ];
 const scaleMinutes = beforeSteps.reduce((sum, s) => sum + s.minutes, 0);
@@ -406,7 +434,7 @@ function TimeBar({
         <span className="text-sm font-bold">{label}</span>
         <span className="text-right">
           <span className="block text-xs text-sub">
-            依頼 → 確認できる状態まで（濃い部分）
+            依頼 → 確認できる状態まで
           </span>
           <span className="text-2xl font-bold tabular-nums md:text-3xl">
             {total}
@@ -417,16 +445,22 @@ function TimeBar({
         {segments.map((s) => (
           <span
             key={s.name}
-            style={{ width: `${(s.minutes / scaleMinutes) * 100}%` }}
-            className={`min-w-2 rounded-sm ${
-              s.human ? "bg-ink" : "border border-dashed border-ink bg-paper"
-            } ${s.unchanged ? "opacity-35" : ""}`}
+            style={{
+              width: `${(s.minutes / scaleMinutes) * 100}%`,
+              backgroundColor: s.color,
+            }}
+            className="min-w-2.5 rounded-sm"
           />
         ))}
       </div>
       <ul className="plain mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-sub">
         {segments.map((s) => (
-          <li key={s.name}>
+          <li key={s.name} className="flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className="size-2.5 shrink-0 rounded-sm"
+              style={{ backgroundColor: s.color }}
+            />
             {s.name}
             <span className="ml-1 font-bold text-ink tabular-nums">
               {s.time}
@@ -443,13 +477,12 @@ function BeforeAfterFigure() {
   return (
     <Figure
       title="依頼から確認できる状態になるまで、約 2 営業日 → 平均 14 分"
-      caption="棒の長さは時間の目安です（1 営業日を 8 時間として換算）。薄い部分（依頼者の確認とマージ・本番反映）は導入前後で変えておらず、人の確認はそのまま残しています。14 分は依頼から確認できる状態になるまでの計測値で、本番公開までの時間ではありません。"
+      caption="棒の長さは時間の目安です（1 営業日を 8 時間として換算）。グレーの部分（依頼者の確認とマージ・本番反映）は導入前後で変えておらず、人の確認はそのまま残しています。大きな数字は、その手前の「依頼から確認できる状態になるまで」の時間です。14 分は依頼から確認できる状態になるまでの計測値で、本番公開までの時間ではありません。"
     >
       <div className="space-y-8">
         <TimeBar label="導入前" total="約 2 営業日" segments={beforeSteps} />
         <TimeBar label="導入後" total="平均 14 分" segments={afterSteps} />
       </div>
-      <Legend />
     </Figure>
   );
 }
