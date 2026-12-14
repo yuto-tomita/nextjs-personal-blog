@@ -9,6 +9,7 @@ import { pageMetadata } from "@/lib/metadata";
 import { toJsonLd, workGraph } from "@/lib/structured-data";
 import { ButtonLink, MoreLinks } from "../../_components/more-link";
 import { Section } from "../../_components/section";
+import { WorkFigure, hasWorkFigure } from "./figures";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -86,7 +87,25 @@ export default async function WorkDetailPage({ params }: Props) {
 
       <Section tone="gray">
         <div className="markdown max-w-[56rem] rounded-lg border border-line bg-card p-6 md:p-12">
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>
+          <ReactMarkdown
+            remarkPlugins={[remarkGfm]}
+            components={{
+              // ```figure の中に図の名前を書くと、figures.tsx の図に置き換える
+              pre({ node, children, ...props }) {
+                const code = node?.children[0];
+                if (
+                  code?.type === "element" &&
+                  code.tagName === "code" &&
+                  [code.properties.className].flat().includes("language-figure")
+                ) {
+                  const first = code.children[0];
+                  const name = first?.type === "text" ? first.value.trim() : "";
+                  if (hasWorkFigure(name)) return <WorkFigure name={name} />;
+                }
+                return <pre {...props}>{children}</pre>;
+              },
+            }}
+          >
             {work.content}
           </ReactMarkdown>
         </div>
