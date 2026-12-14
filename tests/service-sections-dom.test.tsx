@@ -2,6 +2,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ServiceSections } from "@/app/_components/service-sections";
+import { PRICE_PATTERN } from "./price-pattern";
 
 /** 提供サービス〜技術スタックを描画した DOM（トップの #contact・#works は app/page.tsx 側なので、ここでは対象外） */
 function render() {
@@ -74,9 +75,15 @@ describe("提供サービスとメニューの DOM", () => {
     ]);
   });
 
-  it("メニューと料金は AI 業務自動化が先頭", () => {
+  it("メニューは AI 業務自動化が先頭", () => {
     expect(render().querySelector("#packages > li h3")?.textContent).toBe(
       "AI 業務自動化の試験導入（PoC）",
     );
+  });
+
+  it("画面に金額を出さない（メニューのカードにも、提供サービスのリンクにも）", () => {
+    const text = render().textContent ?? "";
+    expect(text).not.toMatch(PRICE_PATTERN);
+    expect(text).toContain("期間の目安");
   });
 });

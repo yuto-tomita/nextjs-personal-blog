@@ -1,5 +1,8 @@
 /**
- * 提供メニュー（料金の目安）・FAQ のデータ。
+ * 提供メニュー・FAQ のデータ。
+ *
+ * 2026-12-14: 価格はまだ読めないため、サイトから金額の表示をすべて外した（冨田さんの指示）。
+ * 金額は相談・調査のあとに個別にお見積りする。価格を載せ直すときは、git の履歴から戻す。
  *
  * DRAFT(2026-12-04): 金額・期間・含まれる内容は Claude が個人の副業案件の相場感から置いた下書き。
  * 公開前に冨田さんが確認・修正する（ユーザー承認済みの進め方）。
@@ -9,10 +12,9 @@
 import type { InquiryType } from "./inquiry";
 
 /**
- * 個別に頼めるメニュー（料金の目安）の正本。画面・/llms.txt・構造化データ・提供サービスからのリンクは、すべてここから作る。
- * 金額・期間・目安の文言は 2026-12 時点の掲載内容をそのまま引き継いでいる。新しい料金・納期は決めていない。
- * 並び順がそのまま画面の表示順になる（2026-12-12 に AI 業務自動化を先頭へ。値は変えていない）。
- * 料金を決めていないメニュー（個別見積もり）は、期間・目安を持たず、数字を入れない。
+ * 個別に頼めるメニューの正本。画面・/llms.txt・構造化データ・提供サービスからのリンクは、すべてここから作る。
+ * 期間・目安の文言は 2026-12 時点の掲載内容をそのまま引き継いでいる。金額は持たない（2026-12-14 に掲載をやめた）。
+ * 並び順がそのまま画面の表示順になる（2026-12-12 に AI 業務自動化を先頭へ）。
  */
 export type Offer = {
   id: string;
@@ -24,12 +26,8 @@ export type Offer = {
   subtitle?: string;
   /** フォームで選ぶ「ご相談の種類」 */
   inquiryType: InquiryType;
-  /** 「¥6万〜」など。料金を決めていないものは「個別見積もり」 */
-  price: string;
-  /** 価格の種類（「モニター価格」など）。あるときだけ価格の前に表示する。期限・枠・条件は持たせない */
-  priceLabel?: string;
   period?: string;
-  /** 料金の目安の前提（ページ数・範囲など） */
+  /** 期間の目安の前提（ページ数・範囲など） */
   note?: string;
   /** 個別見積もりの決め方 */
   estimate?: string;
@@ -40,7 +38,7 @@ export type Offer = {
   includes: readonly string[];
   /** こんな方に（状況 → 何を頼みたい人か、を 1 文で） */
   forWhom: string;
-  /** この料金に含まれず、別途ご相談になるもの（あるときだけ） */
+  /** このメニューに含まれず、別途ご相談になるもの（あるときだけ） */
   separately?: string;
 };
 
@@ -51,7 +49,6 @@ export const offers: readonly Offer[] = [
     label: "AI Automation PoC",
     name: "AI 業務自動化の試験導入（PoC）",
     inquiryType: "AI 業務自動化",
-    price: "¥20万〜",
     period: "2〜4週間",
     note: "生成 AI・AI エージェント・スプレッドシート連携",
     summary:
@@ -73,8 +70,6 @@ export const offers: readonly Offer[] = [
     name: "Web サイト制作",
     subtitle: "会社・店舗のホームページの新規制作・改修",
     inquiryType: "ホームページ制作・改修",
-    price: "¥6万〜",
-    priceLabel: "モニター価格",
     period: "1〜2か月",
     note: "2〜3ページ程度",
     estimate: "ページ数や機能によって、個別にお見積りします。",
@@ -101,7 +96,7 @@ export const offers: readonly Offer[] = [
     forWhom:
       "会社や店舗のホームページが無い・古くなっていて、新しく作るか見直したい方に。",
     separately:
-      "予約・見積もりの受付の仕組みや、外部サービスとの連携はこの料金に含みません。内容をお伺いして別途お見積りします。",
+      "予約・見積もりの受付の仕組みや、外部サービスとの連携はこのメニューに含みません。内容をお伺いして別途お見積りします。",
   },
   {
     id: "intake",
@@ -109,7 +104,6 @@ export const offers: readonly Offer[] = [
     label: "Booking & Estimate Intake",
     name: "予約・見積もりの受付の仕組み作り",
     inquiryType: "受付の仕組み作り",
-    price: "個別見積もり",
     estimate:
       "料金は、受け付けたい内容や、ほかのサービスとの連携の有無をお伺いしたうえでお見積りします。",
     summary:
@@ -128,7 +122,6 @@ export const offers: readonly Offer[] = [
     label: "LP Production",
     name: "LP 制作・更新",
     inquiryType: "LP 制作・更新",
-    price: "¥15万〜",
     period: "2〜3週間",
     note: "1ページ・原稿や素材をご支給いただく場合",
     summary:
@@ -149,7 +142,6 @@ export const offers: readonly Offer[] = [
     label: "System Enhancement",
     name: "既存 Web システムの機能追加・改修",
     inquiryType: "既存 Web システムの機能追加・改修",
-    price: "¥4万〜",
     period: "内容に応じて",
     note: "現状の調査から実装・確認まで",
     summary:
@@ -164,7 +156,6 @@ export const offers: readonly Offer[] = [
     label: "Spot Fix",
     name: "スポット修正・調査",
     inquiryType: "スポット修正・調査",
-    price: "¥1万〜",
     period: "内容に応じて",
     note: "文言・表示の修正、不具合調査、原因の切り分け",
     summary:
@@ -178,11 +169,6 @@ export const offers: readonly Offer[] = [
       "サイトやシステムの小さな修正や不具合の原因調査を、単発で頼みたい方に。",
   },
 ];
-
-/** 画面の一覧や /llms.txt に出す価格（「モニター価格 ¥6万〜」など） */
-export function displayPrice(offer: Offer) {
-  return offer.priceLabel ? `${offer.priceLabel} ${offer.price}` : offer.price;
-}
 
 /** id からメニューを引く（提供サービスのリンク用。存在しない id はビルド時にエラーにする） */
 export function offerById(id: string): Offer {
@@ -215,6 +201,6 @@ export const faqs: readonly { q: string; a: string }[] = [
   },
   {
     q: "料金はどのように決まりますか？",
-    a: "掲載している金額は目安です。ご依頼内容をお伺いしたうえで、対応範囲と金額をご提案し、合意してから着手します。",
+    a: "ご依頼内容をお伺いしたうえで、対応範囲と金額をご提案し、合意してから着手します。初回のご相談とお見積りは無料です。",
   },
 ];

@@ -75,7 +75,7 @@ export default async function ServiceDetailPage({ params }: Props) {
             <ButtonLink href="#contact" variant="solid">
               無料で相談する
             </ButtonLink>
-            <ButtonLink href="#pricing">メニューと料金を見る</ButtonLink>
+            <ButtonLink href="#pricing">メニューを見る</ButtonLink>
           </MoreLinks>
         </div>
       </header>
@@ -144,9 +144,9 @@ export default async function ServiceDetailPage({ params }: Props) {
 
       <Section
         id="pricing"
-        label="Menu & Pricing"
-        title="メニューと料金の目安"
-        lead="この分野で個別に頼めるメニューです。実際の金額は、内容をお伺いしたうえでお見積りします。初回のご相談とお見積りは無料で、制作・調査の作業は有料です。"
+        label="Menu"
+        title="メニュー"
+        lead="この分野で個別に頼めるメニューです。金額は、内容をお伺いしたうえでお見積りします。初回のご相談とお見積りは無料で、制作・調査の作業は有料です。"
       >
         <ul
           className={`grid gap-3 lg:gap-y-0 ${

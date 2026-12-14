@@ -1,12 +1,6 @@
 import { site } from "@/lib/site";
 import { assurances, servicePath, services, workflow } from "@/lib/services";
-import {
-  displayPrice,
-  faqs,
-  offerById,
-  offers,
-  type Offer,
-} from "@/lib/pricing";
+import { faqs, offerById, offers, type Offer } from "@/lib/pricing";
 import { getWorksByCareer } from "@/lib/works";
 
 /**
@@ -15,15 +9,11 @@ import { getWorksByCareer } from "@/lib/works";
  */
 export const dynamic = "force-static";
 
-/** 料金の行。期間・目安・見積もりの決め方は、あるものだけを並べる（無いものは書かない） */
-function priceLine(item: Offer) {
-  const details = [
-    item.period && `期間の目安 ${item.period}`,
-    item.note,
-    item.estimate,
-  ].filter(Boolean);
-  const price = displayPrice(item);
-  return details.length > 0 ? `${price}（${details.join("・")}）` : price;
+/** 目安の行。期間・目安・見積もりの決め方は、あるものだけを並べる（金額は載せない） */
+function detailLine(item: Offer) {
+  return [item.period && `期間の目安 ${item.period}`, item.note, item.estimate]
+    .filter(Boolean)
+    .join("・");
 }
 
 export function GET() {
@@ -35,7 +25,7 @@ export function GET() {
     "",
     `屋号: ${site.tradeName}`,
     "",
-    "個人で生成 AI を活用した業務自動化、Web 制作・開発、レガシー環境のリプレイス、技術相談を受けているエンジニアのサイトです。料金は目安で、ご依頼内容をお伺いしたうえでお見積りします。",
+    "個人で生成 AI を活用した業務自動化、Web 制作・開発、レガシー環境のリプレイス、技術相談を受けているエンジニアのサイトです。金額は、ご依頼内容をお伺いしたうえでお見積りします。",
     "",
     "## 経歴",
     "",
@@ -50,12 +40,13 @@ export function GET() {
       `  - 該当するメニュー: ${item.menus.map((id) => offerById(id).name).join("、")}（あてはまらない場合も個別にご相談いただけます）`,
     ]),
     "",
-    "## メニューと料金の目安",
+    "## メニュー",
     "",
-    "初回のご相談とお見積りは無料です。制作・調査の作業は有料です。実際の金額は内容をお伺いしたうえでお見積りします。",
+    "初回のご相談とお見積りは無料です。制作・調査の作業は有料です。金額は内容をお伺いしたうえでお見積りします。",
     "",
     ...offers.flatMap((item) => [
-      `- [${item.name}](${url(`#${item.anchor}`)}): ${priceLine(item)}。${item.summary}`,
+      `- [${item.name}](${url(`#${item.anchor}`)}): ${item.summary}`,
+      ...(detailLine(item) ? [`  - 目安: ${detailLine(item)}`] : []),
       ...(item.subtitle ? [`  - 内容: ${item.subtitle}`] : []),
       `  - こんな方に: ${item.forWhom}`,
       `  - ${item.includesLabel ?? "含まれるもの"}: ${item.includes.join("、")}`,

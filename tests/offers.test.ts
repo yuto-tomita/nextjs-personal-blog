@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { displayPrice, offerById, offers } from "@/lib/pricing";
+import { offerById, offers } from "@/lib/pricing";
+import { PRICE_PATTERN } from "./price-pattern";
 import {
   inquiryTypes,
   isAcceptedInquiryType,
@@ -7,49 +8,40 @@ import {
 } from "@/lib/inquiry";
 import { services } from "@/lib/services";
 
-/** 料金のある 5 メニュー（2026-12 に技術顧問を掲載終了）。並びは表示順（2026-12-12 に AI 業務自動化を先頭へ）。名前・価格・期間・目安は 1 文字も変えない（Web サイト制作の目安だけ 2026-12 に「2〜3ページ程度」へ変更） */
-const PRICED = [
+/** 期間の目安を持つ 5 メニュー。並びは表示順（2026-12-12 に AI 業務自動化を先頭へ）。名前・期間・目安は 1 文字も変えない。金額は 2026-12-14 に掲載をやめた */
+const WITH_PERIOD = [
   [
     "ai",
     "AI 業務自動化の試験導入（PoC）",
-    "¥20万〜",
     "2〜4週間",
     "生成 AI・AI エージェント・スプレッドシート連携",
   ],
-  ["website", "Web サイト制作", "¥6万〜", "1〜2か月", "2〜3ページ程度"],
+  ["website", "Web サイト制作", "1〜2か月", "2〜3ページ程度"],
   [
     "lp",
     "LP 制作・更新",
-    "¥15万〜",
     "2〜3週間",
     "1ページ・原稿や素材をご支給いただく場合",
   ],
   [
     "system",
     "既存 Web システムの機能追加・改修",
-    "¥4万〜",
     "内容に応じて",
     "現状の調査から実装・確認まで",
   ],
   [
     "spot",
     "スポット修正・調査",
-    "¥1万〜",
     "内容に応じて",
     "文言・表示の修正、不具合調査、原因の切り分け",
   ],
 ] as const;
 
-describe("メニューと料金の目安（個別に頼めるメニューの正本）", () => {
-  it("料金のある 5 メニューは、名前・価格・期間・目安が変更前と同じ（並び順は問わない）", () => {
-    for (const [id, name, price, period, note] of PRICED) {
+describe("メニュー（個別に頼めるメニューの正本）", () => {
+  it("5 メニューは、名前・期間・目安が変更前と同じ", () => {
+    for (const [id, name, period, note] of WITH_PERIOD) {
       const item = offerById(id);
-      expect([item.name, item.price, item.period, item.note]).toEqual([
-        name,
-        price,
-        period,
-        note,
-      ]);
+      expect([item.name, item.period, item.note]).toEqual([name, period, note]);
     }
   });
 
@@ -62,18 +54,20 @@ describe("メニューと料金の目安（個別に頼めるメニューの正�
       "system",
       "spot",
     ]);
-    const priced = offers
-      .filter((item) => item.id !== "intake")
-      .map((item) => [item.id, item.name, item.price, item.period, item.note]);
-    expect(priced).toEqual(PRICED.map((row) => [...row]));
   });
 
-  it("受付の仕組み作りは「個別見積もり」で、金額・期間・目安の数字を持たない", () => {
+  it("どのメニューも金額を持たない（2026-12-14 に価格の掲載をやめた）", () => {
+    for (const item of offers) {
+      expect(item).not.toHaveProperty("price");
+      expect(item).not.toHaveProperty("priceLabel");
+      expect(JSON.stringify(item)).not.toMatch(PRICE_PATTERN);
+    }
+  });
+
+  it("受付の仕組み作りは期間・目安を持たず、見積もりの決め方だけを書く", () => {
     const intake = offerById("intake");
-    expect(intake.price).toBe("個別見積もり");
     expect(intake.period).toBeUndefined();
     expect(intake.note).toBeUndefined();
-    expect(`${intake.price}${intake.estimate}`).not.toMatch(/[0-9０-９¥円万]/);
     expect(intake.estimate).toMatch(/お見積り/);
   });
 
@@ -126,7 +120,7 @@ describe("メニューと料金の目安（個別に頼めるメニューの正�
     expect(JSON.stringify(offers)).not.toMatch(/おすすめ|人気|No\.1/);
   });
 
-  it("Web サイト制作の料金に、予約・見積もりの受付や外部連携は含めない（別途と明記）", () => {
+  it("Web サイト制作に、予約・見積もりの受付や外部連携は含めない（別途と明記）", () => {
     const website = offerById("website");
     expect(website.subtitle).toBe("会社・店舗のホームページの新規制作・改修");
     expect(website.separately).toMatch(/予約・見積もりの受付/);
@@ -137,32 +131,6 @@ describe("メニューと料金の目安（個別に頼めるメニューの正�
       "新規",
       "改修",
     ]);
-  });
-});
-
-describe("Web サイト制作のモニター価格", () => {
-  it("価格は ¥6万〜 のまま「モニター価格」と表示し、個別見積もりの補足がある", () => {
-    const website = offerById("website");
-    expect(website.price).toBe("¥6万〜");
-    expect(website.priceLabel).toBe("モニター価格");
-    expect(displayPrice(website)).toBe("モニター価格 ¥6万〜");
-    expect(website.note).toBe("2〜3ページ程度");
-    expect(website.estimate).toBe(
-      "ページ数や機能によって、個別にお見積りします。",
-    );
-  });
-
-  it("元の価格・値引き・期限・募集枠・モニターの条件は載せない", () => {
-    const text = JSON.stringify(offerById("website"));
-    expect(text).not.toMatch(
-      /15万|150,?000|割引|%OFF|％|通常価格|期限|までに|\d+月\d+日|先着|名様|枠|限定|条件|義務|アンケート|レビュー/,
-    );
-  });
-
-  it("モニター価格は Web サイト制作だけ（他のメニューの価格・範囲は変えない）", () => {
-    expect(
-      offers.filter((item) => item.priceLabel).map((item) => item.id),
-    ).toEqual(["website"]);
   });
 });
 
@@ -196,58 +164,42 @@ describe("提供サービス（4 分野）", () => {
 });
 
 describe("/llms.txt と構造化データも同じデータから作る", () => {
-  it("/llms.txt に 6 メニューの名前・価格・リンクが入り、受付は数字なし", async () => {
+  it("/llms.txt に 6 メニューの名前・リンクが入り、金額は載せない", async () => {
     const { GET } = await import("@/app/llms.txt/route");
     const text = await GET().text();
     for (const item of offers) {
       expect(text).toContain(`[${item.name}](`);
       expect(text).toContain(`#${item.anchor})`);
-      expect(text).toContain(`): ${displayPrice(item)}`);
     }
     expect(text).not.toMatch(/undefined/);
-    const intakeLine = text
-      .split("\n")
-      .find((line) => line.includes("[予約・見積もりの受付の仕組み作り]"))!;
-    expect(intakeLine).toContain("個別見積もり（料金は、");
+    expect(text).not.toMatch(PRICE_PATTERN);
     expect(text).toContain(
-      "[Web サイト制作](https://devanect.com/#homepage): モニター価格 ¥6万〜（期間の目安 1〜2か月・2〜3ページ程度・ページ数や機能によって、個別にお見積りします。）",
+      "  - 目安: 期間の目安 1〜2か月・2〜3ページ程度・ページ数や機能によって、個別にお見積りします。",
     );
+    expect(text).toContain("## メニュー");
     expect(text).not.toContain("## パッケージ");
   });
 
-  it("構造化データの OfferCatalog は 6 件で、受付だけ価格を持たない", async () => {
+  it("構造化データの OfferCatalog は 6 件で、どれも価格を持たない", async () => {
     const { homeGraph } = await import("@/lib/structured-data");
     const catalog = homeGraph()["@graph"].find(
       (node) => node["@type"] === "OfferCatalog",
-    ) as {
-      url: string;
-      itemListElement: {
-        name: string;
-        url: string;
-        priceSpecification?: { minPrice: number };
-      }[];
-    };
+    ) as { url: string; itemListElement: Record<string, unknown>[] };
     expect(catalog.url).toMatch(/#pricing$/);
-    expect(
-      catalog.itemListElement.map((o) => [
-        o.name,
-        o.priceSpecification?.minPrice,
-      ]),
-    ).toEqual([
-      ["AI 業務自動化の試験導入（PoC）", 200000],
-      ["Web サイト制作", 60000],
-      ["予約・見積もりの受付の仕組み作り", undefined],
-      ["LP 制作・更新", 150000],
-      ["既存 Web システムの機能追加・改修", 40000],
-      ["スポット修正・調査", 10000],
+    expect(catalog.itemListElement.map((o) => o.name)).toEqual([
+      "AI 業務自動化の試験導入（PoC）",
+      "Web サイト制作",
+      "予約・見積もりの受付の仕組み作り",
+      "LP 制作・更新",
+      "既存 Web システムの機能追加・改修",
+      "スポット修正・調査",
     ]);
-    const website = catalog.itemListElement.find(
-      (o) => o.name === "Web サイト制作",
-    )!;
-    expect(website.url).toMatch(/#homepage$/);
-    // モニター価格であることも構造化データに書く（数値は 60000 のまま）
+    for (const offer of catalog.itemListElement) {
+      expect(offer).not.toHaveProperty("priceSpecification");
+      expect(offer).not.toHaveProperty("price");
+    }
     expect(
-      (website.priceSpecification as { name?: string } | undefined)?.name,
-    ).toBe("モニター価格");
+      catalog.itemListElement.find((o) => o.name === "Web サイト制作")!.url,
+    ).toMatch(/#homepage$/);
   });
 });

@@ -13,11 +13,11 @@ export type Service = {
   titleJa: string;
   /** 検索結果に出す title（末尾の「| サイト名」はテンプレートが付けるので書かない） */
   metaTitle: string;
-  /** 検索結果に出す説明文（料金はサイトに載っている価格だけを書く） */
+  /** 検索結果に出す説明文（金額は書かない） */
   metaDescription: string;
   summary: string;
   points: readonly string[];
-  /** lib/pricing.ts の offers の id（料金はそちらが正本） */
+  /** lib/pricing.ts の offers の id（メニューの内容はそちらが正本） */
   menus: readonly string[];
   /** 詳細ページの見出し下の説明 */
   lead: string;
@@ -45,7 +45,7 @@ export const services: readonly Service[] = [
     no: "01",
     title: "AI & Automation",
     titleJa: "AI 活用・業務自動化",
-    metaTitle: "生成 AI で業務自動化を依頼｜試験導入（PoC）¥20万〜",
+    metaTitle: "生成 AI で業務自動化を依頼｜試験導入（PoC）から伴走",
     metaDescription:
       "問い合わせの転記・振り分け、スプレッドシートの集計とレポート作成、AI による返信や資料の下書きなど、くり返しの作業を生成 AI・Slack・スプレッドシートで自動化します。2〜4 週間の試験導入（PoC）で効果を確かめてから進めます。",
     summary:
@@ -116,9 +116,9 @@ export const services: readonly Service[] = [
     no: "02",
     title: "Web Development",
     titleJa: "Web 制作・開発",
-    metaTitle: "ホームページ・LP 制作と Web システム改修の依頼｜¥6万〜",
+    metaTitle: "ホームページ・LP 制作と Web システム改修の依頼",
     metaDescription:
-      "ホームページ制作（モニター価格 ¥6万〜）、LP の制作・更新（¥15万〜）、既存 Web システムの機能追加・改修（¥4万〜）、不具合の調査（¥1万〜）。React・Vue と TypeScript で、設計からテスト・公開まで同じ担当者が対応します。",
+      "ホームページ制作、LP の制作・更新、既存 Web システムの機能追加・改修、不具合の調査。React・Vue と TypeScript で、設計からテスト・公開まで同じ担当者が対応します。",
     summary:
       "Web サイト・ホームページの制作から、既存 Web システムの機能追加・改修、不具合調査まで。React・Vue と TypeScript を中心に、設計から実装まで一貫して担当します。",
     points: [
@@ -249,9 +249,9 @@ export const services: readonly Service[] = [
     no: "04",
     title: "Advisory & Quality",
     titleJa: "技術相談・品質の整備",
-    metaTitle: "技術相談・テストと開発ルールの整備を依頼｜スポット ¥1万〜",
+    metaTitle: "技術相談・テストと開発ルールの整備を依頼",
     metaDescription:
-      "技術選定の相談から、開発環境・コーディング規約・テストコード・Storybook・確認フローの整備まで。修正のたびに不安にならない、壊れにくい開発の進め方を一緒に作ります。スポットの調査・相談は ¥1万〜。",
+      "技術選定の相談から、開発環境・コーディング規約・テストコード・Storybook・確認フローの整備まで。修正のたびに不安にならない、壊れにくい開発の進め方を一緒に作ります。スポットの調査・相談だけでもお引き受けします。",
     summary:
       "Web システムの技術相談から、技術選定、開発ルール・テスト・確認フローの整備まで。壊れにくく、継続的に改善できる開発体制をつくります。",
     points: [
