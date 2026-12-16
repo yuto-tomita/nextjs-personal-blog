@@ -8,7 +8,7 @@ import { servicePath, services } from "@/lib/services";
 export const revalidate = 3600;
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = ["", "/guides", "/about", "/privacy"].map((path) => ({
+  const pages = ["", "/guides", "/ai-use-cases", "/about", "/privacy"].map((path) => ({
     url: `${site.url}${path}`,
   }));
   const servicePages = services.map((service) => ({

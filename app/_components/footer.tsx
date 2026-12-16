@@ -42,6 +42,11 @@ export function Footer() {
                   Guides
                 </Link>
               </li>
+              <li>
+                <Link href="/ai-use-cases" className="hover:text-sub">
+                  AI Use Cases
+                </Link>
+              </li>
             </ul>
             <ul className="space-y-3">
               {site.sns.map((item) => (

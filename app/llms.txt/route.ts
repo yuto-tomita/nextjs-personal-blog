@@ -2,6 +2,7 @@ import { site } from "@/lib/site";
 import { assurances, servicePath, services, workflow } from "@/lib/services";
 import { faqs, offerById, offers, type Offer } from "@/lib/pricing";
 import { getWorksByCareer } from "@/lib/works";
+import { aiUseCases } from "@/lib/ai-use-cases";
 
 /**
  * /llms.txt: AI（LLM）向けに、サイトの要点を Markdown 1 枚にまとめたもの（https://llmstxt.org/）。
@@ -75,6 +76,15 @@ export function GET() {
       ),
       "",
     ]),
+    "## 他社の AI 活用事例（参考）",
+    "",
+    `[中小企業の AI 活用事例](${site.url}/ai-use-cases): 公開されている他社の事例を出典つきで紹介するページです。Devanect が支援した事例ではありません。`,
+    "",
+    ...aiUseCases.map(
+      (item) =>
+        `- ${item.company}（${item.task}）: ${item.outcome} 出典: [${item.source.publisher}](${item.source.url})`,
+    ),
+    "",
     "## よくある質問",
     "",
     ...faqs.flatMap((faq) => [`- Q. ${faq.q}`, `  A. ${faq.a}`]),

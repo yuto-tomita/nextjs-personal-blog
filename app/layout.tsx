@@ -36,6 +36,7 @@ function knownPaths() {
   return [
     "/",
     "/guides",
+    "/ai-use-cases",
     "/about",
     "/privacy",
     ...getAllGuides().map((guide) => `/guides/${guide.slug}`),

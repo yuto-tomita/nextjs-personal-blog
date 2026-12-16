@@ -27,8 +27,12 @@ export type Service = {
   details: readonly ServiceDetail[];
   /** 主に使う技術・道具（技術スタックに載せているものだけ） */
   tools: readonly string[];
-  /** 関連する実績（_posts/resume の slug） */
+  /** 関連する実績（_posts/resume の slug）。実績ページから、このサービスへのリンクにも使う */
   works: readonly string[];
+  /** 詳細ページに「関連する実績」を出さない（実績が少ない分野） */
+  hideWorksSection?: boolean;
+  /** 詳細ページに「メニュー」を出さない */
+  hideMenuSection?: boolean;
   /** 分野ごとのよくある質問 */
   faqs: readonly { q: string; a: string }[];
 };
@@ -55,6 +59,7 @@ export const services: readonly Service[] = [
       "スプレッドシートを利用した転記・集計の効率化",
       "生成 AI による報告書・返信文などの下書き作成",
       "制作・更新フローの自動化（広告 LP の制作基盤の実績あり）",
+      "AI エージェントを使った、既存システムの脆弱性の修正・機能追加",
       "生成 AI・AI エージェントの導入支援",
     ],
     menus: ["ai"],
@@ -64,6 +69,7 @@ export const services: readonly Service[] = [
       "スプレッドシートの集計や報告書づくりに、毎週時間を取られている",
       "生成 AI を使ってみたいが、どの業務に使えばよいかわからない",
       "担当者の手が空かないと、ちょっとした修正や更新が止まってしまう",
+      "脆弱性の対応やライブラリの更新、小さな機能の追加が後回しになっている",
     ],
     details: [
       {
@@ -86,6 +92,10 @@ export const services: readonly Service[] = [
         title: "制作・更新フローの自動化",
         body: "依頼を受けてから確認・公開までの工程を見直し、人が介在しなくてよい工程を AI と自動化に置き換えます。広告 LP の制作・更新で構築した実績があります。",
       },
+      {
+        title: "AI エージェントを使った脆弱性の修正・機能追加",
+        body: "お使いのシステムの脆弱性の修正やライブラリの更新、ちょっとした機能の追加を、AI エージェント（Claude Code など）を使って進めます。AI が書いたコードは、テスト・静的検査・人のレビューで確かめてから反映します。",
+      },
     ],
     tools: [
       "生成 AI（Claude など）",
@@ -95,7 +105,9 @@ export const services: readonly Service[] = [
       "GitHub Actions",
       "Vercel Functions",
     ],
-    works: ["ai-lp-automation", "infra-automation"],
+    works: ["ai-lp-automation"],
+    hideWorksSection: true,
+    hideMenuSection: true,
     faqs: [
       {
         q: "自動化したい作業がまだ決まっていなくても相談できますか？",
@@ -104,6 +116,10 @@ export const services: readonly Service[] = [
       {
         q: "今使っているツールのままで自動化できますか？",
         a: "できる限り、今お使いのスプレッドシートや Slack などを活かす形でご提案します。新しいツールが必要な場合は、費用や運用の手間もあわせてご説明します。",
+      },
+      {
+        q: "AI の回答がどのくらい正しいか、確かめられますか？",
+        a: "はい。よくある質問と正しい答えの例を貴社と一緒に用意し、AI の回答と照らし合わせて正確さを評価します。基準に届かない場合は、AI への指示や渡す情報を見直してから運用に移します。",
       },
       {
         q: "生成 AI に社内の情報を渡しても大丈夫ですか？",
