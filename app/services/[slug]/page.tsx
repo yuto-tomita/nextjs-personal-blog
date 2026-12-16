@@ -75,7 +75,9 @@ export default async function ServiceDetailPage({ params }: Props) {
             <ButtonLink href="#contact" variant="solid">
               無料で相談する
             </ButtonLink>
-            <ButtonLink href="#pricing">メニューを見る</ButtonLink>
+            {!service.hideMenuSection && (
+              <ButtonLink href="#pricing">メニューを見る</ButtonLink>
+            )}
           </MoreLinks>
         </div>
       </header>
@@ -132,42 +134,46 @@ export default async function ServiceDetailPage({ params }: Props) {
         </div>
       </Section>
 
-      <Section
-        id="works"
-        tone="gray"
-        label="Works"
-        title="関連する実績"
-        lead="この分野に近いこれまでのプロジェクトです。担当範囲や工夫した点は、各プロジェクトの詳細をご覧ください。"
-      >
-        <WorkList works={works} />
-      </Section>
-
-      <Section
-        id="pricing"
-        label="Menu"
-        title="メニュー"
-        lead="この分野で個別に頼めるメニューです。金額は、内容をお伺いしたうえでお見積りします。初回のご相談とお見積りは無料で、制作・調査の作業は有料です。"
-      >
-        <ul
-          className={`grid gap-3 lg:gap-y-0 ${
-            menus.length > 1 ? "lg:grid-cols-2" : "max-w-[44rem]"
-          }`}
+      {!service.hideWorksSection && (
+        <Section
+          id="works"
+          tone="gray"
+          label="Works"
+          title="関連する実績"
+          lead="この分野に近いこれまでのプロジェクトです。担当範囲や工夫した点は、各プロジェクトの詳細をご覧ください。"
         >
-          {menus.map((item) => (
-            <OfferCard key={item.id} item={item} />
-          ))}
-        </ul>
-        <p className="mt-6 text-sm leading-relaxed text-sub">
-          あてはまるメニューが無い場合も、
-          <a
-            href="#contact"
-            className="font-bold text-ink underline underline-offset-4 hover:text-sub"
+          <WorkList works={works} />
+        </Section>
+      )}
+
+      {!service.hideMenuSection && (
+        <Section
+          id="pricing"
+          label="Menu"
+          title="メニュー"
+          lead="この分野で個別に頼めるメニューです。金額は、内容をお伺いしたうえでお見積りします。初回のご相談とお見積りは無料で、制作・調査の作業は有料です。"
+        >
+          <ul
+            className={`grid gap-3 lg:gap-y-0 ${
+              menus.length > 1 ? "lg:grid-cols-2" : "max-w-[44rem]"
+            }`}
           >
-            個別にご相談いただけます
-          </a>
-          。
-        </p>
-      </Section>
+            {menus.map((item) => (
+              <OfferCard key={item.id} item={item} />
+            ))}
+          </ul>
+          <p className="mt-6 text-sm leading-relaxed text-sub">
+            あてはまるメニューが無い場合も、
+            <a
+              href="#contact"
+              className="font-bold text-ink underline underline-offset-4 hover:text-sub"
+            >
+              個別にご相談いただけます
+            </a>
+            。
+          </p>
+        </Section>
+      )}
 
       <Section id="process" tone="gray" label="Process" title="進め方">
         <ProcessList />

@@ -27,8 +27,12 @@ export type Service = {
   details: readonly ServiceDetail[];
   /** 主に使う技術・道具（技術スタックに載せているものだけ） */
   tools: readonly string[];
-  /** 関連する実績（_posts/resume の slug） */
+  /** 関連する実績（_posts/resume の slug）。実績ページから、このサービスへのリンクにも使う */
   works: readonly string[];
+  /** 詳細ページに「関連する実績」を出さない（実績が少ない分野） */
+  hideWorksSection?: boolean;
+  /** 詳細ページに「メニュー」を出さない */
+  hideMenuSection?: boolean;
   /** 分野ごとのよくある質問 */
   faqs: readonly { q: string; a: string }[];
 };
@@ -102,6 +106,8 @@ export const services: readonly Service[] = [
       "Vercel Functions",
     ],
     works: ["ai-lp-automation"],
+    hideWorksSection: true,
+    hideMenuSection: true,
     faqs: [
       {
         q: "自動化したい作業がまだ決まっていなくても相談できますか？",
