@@ -93,11 +93,10 @@ export default function AiUseCasesPage() {
           </h1>
           <p className="mt-6 max-w-[46rem] text-base leading-[1.9] md:mt-8 md:text-lg">
             公開されている他社の事例から、事務作業に AI
-            を使った例を集めました。注文の転記、請求書の処理、書類づくり、問い合わせへの返信など、毎日の手作業が中心です。御社の業務でも、同じようなことができるかもしれません。ページの後半では、Devanect
-            の実績も紹介しています。
+            を使った例を集めました。注文の転記、請求書の処理、書類づくり、問い合わせへの返信など、毎日の手作業が中心です。御社の業務でも、同じようなことができるかもしれません。
           </p>
           <p className="mt-8 max-w-[46rem] rounded-lg border border-line p-5 text-sm leading-[1.8] text-sub md:p-6">
-            「他社の公開事例」に載せている事例は、Devanect
+            ここに載せている事例は、Devanect
             が支援したものではありません。内容と数値は、それぞれの出典の発表にもとづいています（
             {formatCheckedAt(aiUseCasesCheckedAt)}
             時点で確認）。同じ効果が出ることを約束するものではありません。
@@ -150,42 +149,7 @@ export default function AiUseCasesPage() {
         </div>
       </Section>
 
-      <Section
-        id="own-work"
-        label="Works"
-        title="Devanect の実績"
-        lead="ここからは、上の他社事例とは別に、Devanect（冨田）が企業の業務として手がけた AI 活用の実績です。"
-      >
-        <div className="max-w-[46rem] rounded-lg border border-ink bg-card p-6 md:p-8">
-          <h3 className="text-lg leading-snug font-bold md:text-xl">
-            広告ページの制作を、生成 AI で自動化
-          </h3>
-          <p className="mt-1 text-sm text-sub">
-            都内のヘルスケアテックカンパニー（2026年・約3か月。業務分析から開発・運用まで担当）
-          </p>
-          <BeforeAfter
-            before="事業部門から広告ページの制作を頼まれるたびに、エンジニアの割り当て、実装、レビュー、確認の工程がありました。小さな修正でも、エンジニアの手が空くのを待つ必要がありました。"
-            withAi="チャットで依頼を受けると、AI が実装し、別の AI がレビューする仕組みをつくりました。テストや表示の確認も自動で行い、事業部門がすぐに確認できる状態まで進めます。"
-          />
-          <p className="mt-5 text-sm leading-[1.9]">
-            制作依頼から事業部門が確認できる状態になるまでの時間が、約 2
-            営業日から平均 14
-            分になりました（本番公開までの時間ではありません）。
-          </p>
-        </div>
-        <MoreLinks>
-          <ButtonLink href="/works/ai-lp-automation">
-            実績の詳細を見る
-          </ButtonLink>
-        </MoreLinks>
-      </Section>
-
-      <Section
-        id="next"
-        tone="gray"
-        label="Next Step"
-        title="御社の業務で試すなら"
-      >
+      <Section id="next" label="Next Step" title="御社の業務で試すなら">
         <div className="max-w-[46rem] text-body">
           <Bullets
             items={[
