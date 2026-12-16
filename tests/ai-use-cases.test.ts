@@ -34,7 +34,15 @@ describe("他社の AI 活用事例（/ai-use-cases）", () => {
   it("成果は出典の発表だと分かる書き方にする（Devanect の実績に見せない）", () => {
     for (const item of aiUseCases) {
       expect(item.outcome, item.id).toMatch(/[とが]紹介されています。$/);
-      expect(item.outcome, item.id).not.toMatch(/Devanect|弊社|当方/);
+      for (const text of [
+        item.company,
+        item.profile,
+        item.before,
+        item.withAi,
+        item.outcome,
+      ]) {
+        expect(text, item.id).not.toMatch(/Devanect|弊社|当方/);
+      }
     }
   });
 
@@ -51,6 +59,7 @@ describe("他社の AI 活用事例（/ai-use-cases）", () => {
       expect(ownText, item.id).not.toMatch(PRICE_PATTERN);
       // 出典のタイトルは原文どおりに載せる（「年間約1万件」などの件数は残す）。金額だけは入れない
       expect(item.source.title, item.id).not.toMatch(/[¥￥]|円/);
+      expect(item.source.publisher, item.id).not.toMatch(PRICE_PATTERN);
     }
   });
 
