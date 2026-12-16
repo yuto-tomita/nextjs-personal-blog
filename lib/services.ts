@@ -101,7 +101,7 @@ export const services: readonly Service[] = [
       "GitHub Actions",
       "Vercel Functions",
     ],
-    works: ["ai-lp-automation", "infra-automation"],
+    works: ["ai-lp-automation"],
     faqs: [
       {
         q: "自動化したい作業がまだ決まっていなくても相談できますか？",
