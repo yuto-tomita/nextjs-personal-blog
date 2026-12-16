@@ -5,7 +5,7 @@ import { PRICE_PATTERN } from "./price-pattern";
 
 describe("他社の AI 活用事例（/ai-use-cases）", () => {
   it("事例が載っていて、ID と出典 URL が重複しない", () => {
-    expect(aiUseCases.length).toBeGreaterThanOrEqual(5);
+    expect(aiUseCases.length).toBeGreaterThanOrEqual(20);
     const ids = aiUseCases.map((item) => item.id);
     expect(new Set(ids).size).toBe(ids.length);
     const urls = aiUseCases.map((item) => item.source.url);
@@ -33,9 +33,7 @@ describe("他社の AI 活用事例（/ai-use-cases）", () => {
 
   it("成果は出典の発表だと分かる書き方にする（Devanect の実績に見せない）", () => {
     for (const item of aiUseCases) {
-      expect(item.outcome, item.id).toMatch(
-        /紹介|報告|によると|発表|しています|とのこと/,
-      );
+      expect(item.outcome, item.id).toMatch(/[とが]紹介されています。$/);
       expect(item.outcome, item.id).not.toMatch(/Devanect|弊社|当方/);
     }
   });

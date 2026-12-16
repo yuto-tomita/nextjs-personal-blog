@@ -60,9 +60,9 @@ export const aiUseCases: readonly AiUseCase[] = [
     company: "佐藤木材工業株式会社 東京支社",
     profile: "業務用割り箸の専門商社（埼玉県川口市）",
     before:
-      "注文の8割強がFAX。取引先ごとに違う商品名を、ベテランの事務員2名が読み解いて手で入力していました。",
+      "注文の8割超がFAX。手書きの注文書を読み解き、取引先ごとに違う商品名を特定して、ベテランの事務員が手で入力していました。",
     withAi:
-      "FAXの注文書をAI-OCRで読み取り、取引先の商品名を自社の商品名に置き換えて、販売管理ソフトへ取り込む形にしました。",
+      "FAXの注文書をAI-OCRで読み取り、受発注のシステムを通して販売管理ソフトへ取り込む形にしました。",
     outcome:
       "繁忙期に2名で午前中いっぱいかかっていた作業が、数分で終わるようになったと紹介されています。",
     source: {
@@ -120,7 +120,7 @@ export const aiUseCases: readonly AiUseCase[] = [
     company: "朝日共販株式会社",
     profile: "水産物の加工・販売（愛媛県伊方町）",
     before:
-      "繁忙期に増えるFAXや郵送の注文書を手で入力し、別の担当者が確認していました。",
+      "繁忙期に届く通販やFAXの注文書を営業担当者が手で入力し、別の人が二重に確認していました。",
     withAi:
       "AI-OCRと、読み取った結果を人が整えるサービスを組み合わせ、注文データを取り込む形にしました。",
     outcome:
@@ -276,9 +276,9 @@ export const aiUseCases: readonly AiUseCase[] = [
     company: "三田尻化学工業株式会社",
     profile: "化学製品のメーカー（山口県、従業員1〜49名の区分）",
     before:
-      "販売管理システムから出した請求書を、1通ずつ発行して送付していました。",
+      "年間5,000件以上の納品書・請求書を販売管理システムから印刷して送るなど、バックオフィスの業務をほぼ1人で担っていました。",
     withAi:
-      "AI-OCRなどの機能がある請求書発行サービスに切り替え、仕組みを大きく変えずに発行と送付をまとめました。",
+      "AI-OCRなどの機能がある請求書発行サービスに切り替え、今の販売管理システムを使ったまま、発行と送付をまとめました。",
     outcome: "請求書の発行業務の工数が約75%減ったと紹介されています。",
     source: {
       publisher: "バクラク（株式会社LayerX）",
@@ -315,7 +315,7 @@ export const aiUseCases: readonly AiUseCase[] = [
     company: "株式会社エヌエスケーケー",
     profile: "携帯電話の販売代理店など（神戸市、従業員61名）",
     before:
-      "請求書の処理や営業提案書づくりを、それぞれの担当者が手作業で進めていました。",
+      "請求書の処理や営業提案書の作成・引き継ぎを、生成AIを使わずに行っていました。",
     withAi:
       "全社員が生成AIを使える環境を整え、毎月すべての部署が改善の成果を報告する仕組みにしました。",
     outcome:
@@ -333,16 +333,56 @@ export const aiUseCases: readonly AiUseCase[] = [
     task: "請求書・経理",
     company: "株式会社クリーンシステム",
     profile: "廃棄物処理業（山形市、従業員109名）",
-    before: "請求書の発送に、毎年決まった手間と費用がかかっていました。",
+    before: "請求書の発送に、毎年決まって費用がかかっていました。",
     withAi:
       "生成AIを使って、請求書を一括で送るシステムを約1か月で社内でつくりました。",
     outcome: "請求書の発送にかかっていた費用を削減できたと紹介されています。",
     source: {
       publisher: "経済産業省",
       title: "中堅・中小企業等向けDX推進の手引き2025",
-      url: "https://www.meti.go.jp/policy/it_policy/investment/dx-chukenchushotebiki/dx-chukenchushotebiki.html",
+      url: "https://www.meti.go.jp/policy/it_policy/investment/dx-chukenchushotebiki/dx-chukenchushotebiki_2025.pdf",
       published: "2025年3月",
       kind: "公的機関",
+    },
+  },
+  {
+    id: "iseya",
+    task: "請求書・経理",
+    company: "株式会社伊勢屋",
+    profile: "卸売・小売（従業員1〜49名の区分）",
+    before:
+      "毎月100通以上届く紙の請求書を、開封からチェック、会計ソフトへの手入力まで、1件30分ほどかけて1人の担当者が処理していました。",
+    withAi:
+      "請求書を受け取るサービスに集め、AI-OCRで読み取った内容から仕訳まで自動で入力し、今の会計ソフトへ取り込む形にしました。",
+    outcome:
+      "1件あたり約30分かかっていた請求書の処理が、約1分になったと紹介されています。",
+    source: {
+      publisher: "バクラク（株式会社LayerX）",
+      title:
+        "経理部門を5名から2名体制へ。伊勢屋がSS総合会計と挑んだバックオフィス再構築と利益率の改善",
+      url: "https://bakuraku.jp/case/iseya/",
+      published: "2026年10月",
+      kind: "ツール提供会社",
+    },
+  },
+  {
+    id: "task-force",
+    task: "請求書・経理",
+    company: "株式会社タスク・フォース",
+    profile: "電気通信工事・電気工事（大阪市、従業員11〜50名の区分）",
+    before:
+      "受け取った請求書を会計システムに手で仕訳し、ネットバンキングで振込の情報を入力していました。毎月丸2日ほどかかっていました。",
+    withAi:
+      "請求書のPDFをAI OCRで読み取り、支払先や金額の入力、仕訳と振込データの作成を自動にしました。",
+    outcome:
+      "請求書の支払いにかかる毎月の作業時間を、1.5日分減らせたと紹介されています。",
+    source: {
+      publisher: "マネーフォワード クラウド",
+      title:
+        "「ひとり経理」のお悩みを解決！請求書の受領・支払処理のDX化で、毎月の請求書処理にかかる時間を1.5日分削減",
+      url: "https://biz.moneyforward.com/case/9619/",
+      published: "2023年8月",
+      kind: "ツール提供会社",
     },
   },
   {
@@ -388,7 +428,7 @@ export const aiUseCases: readonly AiUseCase[] = [
     company: "ニッシン・パーテクチュアル株式会社",
     profile: "金型メーカー（埼玉県春日部市、従業者20人）",
     before:
-      "ホームページの記事や販促資料、契約書などを、社員が手作業でつくっていました。",
+      "ホームページの記事、展示会の資料、販促資料や契約書などを、生成AIを使わずにつくっていました。",
     withAi:
       "文章や画像をつくる生成AIのツールを、従業員なら誰でも使えるようにしました。",
     outcome: "事務作業にかかる時間が5分の1になったと紹介されています。",
@@ -416,26 +456,6 @@ export const aiUseCases: readonly AiUseCase[] = [
       title: "2026年版 中小企業白書（事例2-2-3 株式会社オプトサイエンス）",
       url: "https://www.chusho.meti.go.jp/pamflet/hakusyo/2026/chusho/b2_2_1.html",
       published: "2026年",
-      kind: "公的機関",
-    },
-  },
-  {
-    id: "okada-kenma",
-    task: "書類づくり・集計",
-    company: "岡田研磨株式会社",
-    profile: "建設機械などの部品加工（石川県津幡町、従業員80人）",
-    before:
-      "検査成績書などを紙で管理しており、探すのに時間と人手がかかっていました。",
-    withAi:
-      "タブレットや業務アプリを取り入れ、AIに日本語で指示を出して業務アプリを自社でつくっています。",
-    outcome:
-      "約20種類のアプリが動き、取り組み全体で紙が月5,600枚、労働時間が月330時間減ったと紹介されています。",
-    source: {
-      publisher: "中小企業基盤整備機構（J-Net21）",
-      title:
-        "「デジタルを会社の武器に」 AIを活用し業務アプリ内製化【岡田研磨株式会社（石川県津幡町）】",
-      url: "https://j-net21.smrj.go.jp/special/dx/20250731.html",
-      published: "2025年7月",
       kind: "公的機関",
     },
   },
@@ -478,25 +498,6 @@ export const aiUseCases: readonly AiUseCase[] = [
     },
   },
   {
-    id: "ainico",
-    task: "問い合わせ・メール",
-    company: "アイニコグループ株式会社",
-    profile: "注文住宅・リフォーム・介護・保育など（奈良県・京都府南部）",
-    before:
-      "ChatGPTなどのAIは入っていたものの、社員それぞれの使い方にとどまっていました。",
-    withAi:
-      "全10事業部の社員が1年間のAI活用プロジェクトに参加し、不動産部門では問い合わせへの対応をテンプレート化・自動化しました。",
-    outcome:
-      "不動産部門の問い合わせ対応で年間897時間、全10事業部の合計で年間2,247時間の削減が報告されたと紹介されています。",
-    source: {
-      publisher: "総務省",
-      title: "令和8年版 情報通信白書（アイニコグループの事例）",
-      url: "https://www.soumu.go.jp/johotsusintokei/whitepaper/ja/r08/html/nd121320.html",
-      published: "2026年",
-      kind: "公的機関",
-    },
-  },
-  {
     id: "tanakagumi",
     task: "議事録・報告書",
     company: "株式会社田中組",
@@ -528,7 +529,8 @@ export const aiUseCases: readonly AiUseCase[] = [
     outcome: "議事録の作成時間が60分から5分になったと紹介されています。",
     source: {
       publisher: "LINE WORKS",
-      title: "ホンダカーズ埼玉西 導入事例",
+      title:
+        "議事録作成時間が12分の1に激減！会話に集中できる環境を実現し、会議の質そのものを変革した「LINE WORKS AiNote」の導入効果",
       url: "https://line-works.com/ainote/case/hondacars-saitamanishi/",
       kind: "ツール提供会社",
     },
@@ -539,7 +541,7 @@ export const aiUseCases: readonly AiUseCase[] = [
     company: "高松青果株式会社",
     profile: "青果物の卸売（香川県高松市）",
     before:
-      "報告書やメールの書き方が担当者ごとにばらばらで、作成にも時間がかかっていました。",
+      "メールや文書の書き方に決まった型がなく、担当者それぞれの経験に頼っていました。",
     withAi:
       "人が書いた原案を、法人向けの生成AIチャットで整えるようにしました。",
     outcome:
@@ -558,11 +560,10 @@ export const aiUseCases: readonly AiUseCase[] = [
     task: "議事録・報告書",
     company: "プーラビダ株式会社",
     profile: "訪問看護ステーション（北九州市、従業員26名）",
-    before: "看護師にとって、訪問後の報告書づくりがいちばんの負担でした。",
+    before: "看護師にとって、報告書の作成がいちばんの負担でした。",
     withAi:
       "生成AIを使った社内の仕組みで、報告書づくりを支援するようにしました。",
-    outcome:
-      "報告書の作成が1時間から5分に、郵送の手配が2時間から3分になったと紹介されています。",
+    outcome: "報告書の作成が1時間から5分になったと紹介されています。",
     source: {
       publisher: "経済産業省",
       title: "「DXセレクション2026」選定企業レポート",
